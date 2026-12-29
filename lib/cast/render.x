@@ -1,15 +1,16 @@
 ; # x-cast -- terminal recording and playback on x-lang
 ;
-; ## lib/cast/render.x -- a recording rendered to frames
+; ## lib/cast/render.x -- a recording rendered: its screen at each moment
 ;
 ; @author [Jon Ruttan](jonruttan@gmail.com)
 ; @copyright 2026 Jon Ruttan
 ; @license MIT No Attribution (MIT-0)
 ;
 ; The recording's output is fed to a screen of x-lib-vt, as a terminal
-; would read it, and after each event the rows that changed are written
-; as a frame (cast/frames).  Events less than a display's refresh apart
-; are one frame: no display shows the screen between them.  A new size
+; would read it, and after each event the rows that changed are given
+; to a sink, which writes them: a frame file's (cast/frames) or an
+; animated picture's (cast/svg).  Events less than a display's refresh
+; apart are one frame: no display shows the screen between them.  A new size
 ; makes a screen of that size with the old one's cells, drawn whole.
 ;
 ; The compiled engine is used where the host has it; x-lib-vt keeps the
@@ -26,7 +27,7 @@
 (import cast/num cast-int)
 (import cast/format cast-read-header cast-read-event)
 (import cast/lines cast-reader cast-line!)
-(import cast/frames cast-frames-resolve! cast-styles cast-rows cast-frame cast-frames-head cast-frames-tail)
+(import cast/frames cast-frames-resolve! cast-rows)
 
 ; A sixtieth of a second, the refresh of a common display, in
 ; microseconds.
@@ -71,11 +72,10 @@
     (match ((null? a) (null? b)) ((null? b) #f)
            (#t (if (= (first a) (first b)) (= (rest a) (rest b)) #f)))))
 
-; The recording at PATH written to OUT as a frame file.  IDLE is the
-; longest gap between events, in microseconds, or nil; BEFORE and AFTER
-; are written around the file, once PATH is known to be a recording, for
-; a page that holds it.  Answers 0, or a
-; message when PATH is no recording.
+; The recording at PATH written to OUT by SINK, (HEAD FRAME TAIL) as
+; cast-frames-sink makes one.  IDLE is the longest gap between events,
+; in microseconds, or nil.  Nothing is written until PATH is known to
+; be a recording.  Answers 0, or a message when it is not one.
 ;
 ; The state is (H CURSOR SIZE): the screen, the cursor as the last frame
 ; had it, and the new size a frame has yet to carry.  OWED is whether
@@ -83,14 +83,12 @@
 ; event that began what is owed, AT the last event's time as recorded
 ; and SHOWN as written.
 (def cast-render
-  (fn (_ path out idle before after)
+  (fn (_ path out idle sink)
     (%resolve!)
     (unless (vt-compiled?) (vt-jit!))
     (def fd (File open path (lit rdonly)))
     (def r (if (< fd 0) () (cast-reader fd)))
     (def head (if (null? r) () ((fn (_ l) (if (null? l) () (cast-read-header l))) (cast-line! r))))
-    (def styles (cast-styles))
-    (def wrote (list #f))
     ; The frame owed, written with the time MICROS when anything
     ; changed: the state after it.
     (def flush
@@ -100,22 +98,19 @@
         (def now (if (vt-cursor-shown? h) (vt-cursor h) ()))
         (if (if (null? rows) (if (null? (List ref 2 state)) (%same? now (List ref 1 state)) #f) #f)
           state
-          (do (%write out
-                (str-append (if (first wrote) ",\n" "")
-                  (cast-frame styles (/ micros 1000) now rows (List ref 2 state))))
-              (%set-first! wrote #t)
+          (do (%write out ((List ref 1 sink) (/ micros 1000) now rows (List ref 2 state)))
               (list h now ())))))
-    ; A screen of SIZE with H's cells, every row marked.
     ; A screen of the header's size.  A new screen has every row marked,
     ; and is blank, as the page's is: one render clears the marks.
     (def fresh (fn (_ rows cols) ((fn (_ h) (vt-render! h) h) (vt-make rows cols))))
+    ; A screen of SIZE with H's cells, every row marked.
     (def resized (fn (_ h size) ((fn (_ n) (vt-touch! n) n) (vt-carry h (rest size) (first size)))))
     (def answer
       (match
         ((< fd 0) (str-append path ": cannot be read"))
         ((null? head) (str-append path ": not a recording"))
         (#t
-          (do (%write out (str-append before (cast-frames-head (List ref 1 head) (List ref 2 head))))
+          (do (%write out ((first sink) (List ref 1 head) (List ref 2 head)))
               ((fn (self state owed start at shown)
                  (def line (cast-line! r))
                  (collect-ticks! (if (null? line) 1 (+ 1 (str-byte-len line))))
@@ -135,7 +130,7 @@
                  (def next (if due (flush state shown) state))
                  (def still (if due #f owed))
                  (match
-                   ((null? line) (%write out (str-append (cast-frames-tail styles (/ shown 1000)) after)))
+                   ((null? line) (%write out ((List ref 2 sink) (/ shown 1000))))
                    ((str=? code "o")
                      (do (vt-feed! (first next) (ptr->int (str->ptr (List ref 2 e))) (str-byte-len (List ref 2 e)))
                          (self next #t (if still start time) time then)))

@@ -56,8 +56,9 @@ line feed.
 
 ### what is typed goes to the program, and the end of the input ends it
 
-The terminal echoes the line, and cat writes it again.  Between the two
-a terminal may echo the end-of-file key, as Darwin's does.
+The terminal echoes the line, and cat writes it again.  A terminal may
+echo the end-of-file key as well, as Darwin's does: "^D" and two
+backspaces, before cat's line or after it.  Those bytes are left out.
 
 ```x
 (def keys (Sys pipe))
@@ -67,10 +68,11 @@ a terminal may echo the end-of-file key, as Darwin's does.
 (File close (first keys))
 (def rec (spec-recording (rest r)))
 (def out (List ref 1 rec))
-(list (first r) (List take 5 out) (List drop (- (List length out) 5) out) (List ref 2 rec))
+(list (first r) (List filter (fn (_ b) (not (if (= b 94) #t (if (= b 68) #t (= b 8))))) out)
+      (List ref 2 rec))
 ```
 ---
-    (0 (97 98 99 13 10) (97 98 99 13 10) ("0"))
+    (0 (97 98 99 13 10 97 98 99 13 10) ("0"))
 
 ## refused
 

@@ -217,5 +217,21 @@
           (List reverse (first styles))))
       "], \"duration\": " (cast-num millis) "}\n")))
 
+
+; What cast-render writes a frame file with, a sink: (HEAD FRAME TAIL),
+; each a function that answers text.  HEAD is given the columns and the
+; rows, FRAME what cast-frame is after the styles, and TAIL the length
+; in milliseconds.  BEFORE and AFTER go around the file, for a page that
+; holds it.
+(def cast-frames-sink
+  (fn (_ before after)
+    (def styles (cast-styles))
+    (def wrote (list #f))
+    (list
+      (fn (_ cols rows) (str-append before (cast-frames-head cols rows)))
+      (fn (_ millis cursor rows size)
+        ((fn (_ line) (%set-first! wrote #t) line)
+         (str-append (if (first wrote) ",\n" "") (cast-frame styles millis cursor rows size))))
+      (fn (_ millis) (str-append (cast-frames-tail styles millis) after)))))
 (provide cast/frames cast-frames-resolve! cast-colour cast-style cast-styles cast-style-number!
-  cast-rows cast-frame cast-frames-head cast-frames-tail)
+  cast-rows cast-frame cast-frames-head cast-frames-tail cast-frames-sink)
