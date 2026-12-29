@@ -10,6 +10,7 @@ to an animated picture.
     x -l cast -- rec [-c COMMAND] [--overwrite] FILE
     x -l cast -- play [-s SPEED] [-i SECONDS] FILE
     x -l cast -- cat FILE
+    x -l cast -- pipe [--size COLSxROWS] [--snapshot COMMAND] [--cursor COL,ROW] FILE
     x -l cast -- render [-i SECONDS] [-o OUT] [--page | --svg] FILE
 
     x -l cast -- rec demo.cast
@@ -60,6 +61,43 @@ character is recorded as U+FFFD, a character cut by the end of a read is
 recorded whole in the next event, and a NUL is an event of its own.
 
 What is typed is not recorded.
+
+## Recording what is piped in
+
+`pipe` records a terminal some other program holds: what that program
+sends its terminal is piped to `pipe`, and each read is an event with the
+time it came. The recording ends when the pipe does. There is no exit
+event, since no program was run, and no new size is seen.
+
+    x -l cast -- pipe [--size COLSxROWS] [--snapshot COMMAND] [--cursor COL,ROW] FILE
+
+`--size` is the terminal's size, 80x24 when it is not given: a pipe does
+not say. A pipe carries what is written from now on, to a screen that is
+not blank, so a recording can begin with a snapshot: `--snapshot` runs
+COMMAND with `sh -c`, and its output, the screen's rows as text, is the
+first event, drawn from the top of a cleared screen. `--cursor` is where
+the cursor is put after it, column then row from 0; without it the
+cursor is left after the last row that is not blank.
+
+### A tmux pane
+
+tmux's `pipe-pane` is such a pipe, of one pane, and tmux fills in the
+pane's size, cursor and id. From a shell in the pane to record:
+
+    tmux pipe-pane -o 'x -l cast -- pipe --overwrite \
+        --size #{pane_width}x#{pane_height} --cursor #{cursor_x},#{cursor_y} \
+        --snapshot "tmux capture-pane -e -p -t #{pane_id}" demo.cast'
+
+    tmux pipe-pane        # stops it
+
+The same works in [x-tmux](https://github.com/jonruttan/x-tmux), as
+`x -l tmux -- pipe-pane` and `x -l tmux -- capture-pane`, but x-tmux has
+no `cursor_x` and `cursor_y` yet: leave `--cursor` out there, and the
+cursor starts after the last row's text, which is short of a prompt's
+last blank.
+
+The recording is of the pane alone: other panes, the borders and the
+status line are not in it.
 
 ## Replaying
 
@@ -170,8 +208,7 @@ the page's font draws it.
 
 ## Not yet
 
-Recording a pane of x-tmux through `pipe-pane`, recorded input, markers,
-and asciicast version 1.
+Recorded input, markers, and asciicast version 1.
 
 ## Tests
 
