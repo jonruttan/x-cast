@@ -91,10 +91,7 @@ pane's size, cursor and id. From a shell in the pane to record:
     tmux pipe-pane        # stops it
 
 The same works in [x-tmux](https://github.com/jonruttan/x-tmux), as
-`x -l tmux -- pipe-pane` and `x -l tmux -- capture-pane`, but x-tmux has
-no `cursor_x` and `cursor_y` yet: leave `--cursor` out there, and the
-cursor starts after the last row's text, which is short of a prompt's
-last blank.
+`x -l tmux -- pipe-pane` and `x -l tmux -- capture-pane`.
 
 The recording is of the pane alone: other panes, the borders and the
 status line are not in it.
