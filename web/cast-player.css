@@ -8,6 +8,9 @@
  *
  * The colours are a page's to set: the terminal's own two, and the
  * sixteen named ones, which are xterm's here.
+ *
+ * Every rule for a part of the player is under .x-cast, so that a page's
+ * own rules for pre, div, span and button, a theme's say, give way.
  */
 .x-cast {
   --x-cast-fg: #e5e5e5;
@@ -36,6 +39,10 @@
   background: var(--x-cast-bg);
   font: 14px/1.3 ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
   border-radius: 6px;
+  letter-spacing: normal;
+  word-spacing: normal;
+  text-align: left;
+  text-transform: none;
 }
 
 .x-cast:focus-visible {
@@ -43,7 +50,7 @@
   outline-offset: 2px;
 }
 
-.x-cast-screen {
+.x-cast .x-cast-screen {
   position: relative;
   box-sizing: content-box;
   width: calc(var(--x-cast-cols) * 1ch);
@@ -55,23 +62,29 @@
   color: inherit;
   background: none;
   border: 0;
+  border-radius: 0;
   overflow: hidden;
   cursor: pointer;
 }
 
-.x-cast-row {
+.x-cast .x-cast-row {
+  margin: 0;
+  padding: 0;
   height: var(--x-cast-line);
   white-space: pre;
   overflow: hidden;
 }
 
 /* A run is as tall as its row, so that a background has no gap between rows. */
-.x-cast-row span {
+.x-cast .x-cast-row span {
+  margin: 0;
+  padding: 0;
+  letter-spacing: inherit;
   display: inline-block;
   height: 100%;
 }
 
-.x-cast-cursor {
+.x-cast .x-cast-cursor {
   position: absolute;
   left: calc(0.8em + var(--x-cast-col, 0) * 1ch);
   top: calc(0.6em + var(--x-cast-row, 0) * var(--x-cast-line));
@@ -82,22 +95,25 @@
   pointer-events: none;
 }
 
-.x-cast-cursor[hidden] {
+.x-cast .x-cast-cursor[hidden] {
   display: none;
 }
 
-.x-cast-bar {
+.x-cast .x-cast-bar {
   display: flex;
   align-items: center;
+  margin: 0;
   gap: 0.6em;
   padding: 0.3em 0.8em 0.5em;
   font-size: 12px;
 }
 
-.x-cast-bar button {
+.x-cast .x-cast-bar button {
+  margin: 0;
   min-width: 2.4em;
   padding: 0.2em 0.5em;
   font: inherit;
+  line-height: 1.3;
   color: inherit;
   background: none;
   border: 1px solid color-mix(in srgb, var(--x-cast-fg) 35%, transparent);
@@ -105,17 +121,19 @@
   cursor: pointer;
 }
 
-.x-cast-bar button:hover {
+.x-cast .x-cast-bar button:hover {
   background: color-mix(in srgb, var(--x-cast-fg) 15%, transparent);
 }
 
-.x-cast-seek {
+.x-cast .x-cast-seek {
+  margin: 0;
+  padding: 0;
   flex: 1;
   min-width: 4em;
   accent-color: var(--x-cast-fg);
 }
 
-.x-cast-time {
+.x-cast .x-cast-time {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }

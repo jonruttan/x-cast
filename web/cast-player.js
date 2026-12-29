@@ -17,6 +17,9 @@
 // at its end, data-speed sets its pace and data-poster the second it
 // shows before it is played.
 //
+// A screen wider than the column the div sits in is drawn in smaller
+// type, so that it fits.
+//
 // `render --page` writes this file inside a script element, so no
 // closing script tag may be written in it, in a comment or a string.
 (function () {
@@ -113,6 +116,7 @@
       if (e.key === 'ArrowRight') { e.preventDefault(); self.jump(Math.min(self.duration, self.time + 5000)); }
       if (e.key === 'ArrowLeft') { e.preventDefault(); self.jump(Math.max(0, self.time - 5000)); }
     });
+    window.addEventListener('resize', function () { self.fit(); });
 
     this.setSpeed(this.speed);
     this.setPlaying(false);
@@ -144,6 +148,23 @@
       this.dirty[r] = true;
     }
     this.screen.appendChild(this.cursor);
+    this.fit();
+  };
+
+  // The type made smaller when the screen is wider than the room the
+  // root's parent leaves it, and the stylesheet's own size otherwise.
+  // Every length of the screen is in the type's units, so its width
+  // follows the size.
+  Player.prototype.fit = function () {
+    var parent = this.root.parentNode, own, room, wide;
+    this.root.style.fontSize = '';
+    if (!parent || !parent.clientWidth) { return; }
+    own = getComputedStyle(parent);
+    room = parent.clientWidth - parseFloat(own.paddingLeft) - parseFloat(own.paddingRight);
+    wide = this.screen.offsetWidth;
+    if (wide > room && room > 0) {
+      this.root.style.fontSize = (Math.floor(parseFloat(getComputedStyle(this.root).fontSize) * room / wide * 100) / 100) + 'px';
+    }
   };
 
   // Frame F taken into the model.
