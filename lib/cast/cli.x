@@ -9,7 +9,7 @@
 ;   x -l cast -- rec [-c COMMAND] [--overwrite] FILE
 ;   x -l cast -- play [-s SPEED] [-i SECONDS] FILE
 ;   x -l cast -- cat FILE
-;   x -l cast -- render [-i SECONDS] [-o OUT] [--page] FILE
+;   x -l cast -- render [-i SECONDS] [-o OUT] [--page | --svg] FILE
 ;
 ; rec takes the terminal raw while the program runs, so every key goes
 ; to the program, and gives it back as it was.  play takes it raw only
@@ -19,7 +19,8 @@
 ;
 ; render writes a frame file (cast/frames), which web/cast-player.js
 ; plays in a page; --page writes the page as well, the player and its
-; stylesheet inside it.
+; stylesheet inside it; --svg writes an animated picture instead, which
+; plays where no script runs (cast/svg).
 (module cast/cli)
 
 (import x/sys/posix)
@@ -32,6 +33,8 @@
 (import cast/rec cast-rec)
 (import cast/play cast-play)
 (import cast/render cast-render)
+(import cast/frames cast-frames-sink)
+(import cast/svg cast-svg-sink)
 
 (def cast-version "0.1.0")
 
@@ -51,6 +54,7 @@
           (Opts arg "-i" "--idle-time-limit" "SECONDS" "play, render: longest wait, in seconds")
           (Opts arg "-o" "--output" "OUT" "render: write to OUT, not standard output")
           (Opts flag "--page" "render: write a page that plays the frames")
+          (Opts flag "--svg" "render: write an animated SVG picture")
           (Opts flag "-V" "--version" "Print the version and exit")
           (Opts flag "-h" "--help" "Print this help and exit"))
     (pair (lit help) #f)))
@@ -116,7 +120,8 @@
      (Str8 last-index-of "/" path))))
 
 ; The recording at PATH rendered to -o's file, or to descriptor 1: a
-; frame file, or with --page a page that holds one and plays it.
+; frame file, with --page a page that holds one and plays it, or with
+; --svg an animated picture.
 (def %render
   (fn (_ opts path idle)
     (def to (Opts value opts "-o"))
@@ -129,7 +134,10 @@
       (match
         ((null? around) "the player's files are not with the bundle")
         ((< out 0) (Str8 append to ": cannot be written"))
-        (#t (guard (_ "the render failed") (cast-render path out idle (first around) (rest around))))))
+        (#t
+          (guard (_ "the render failed")
+            (cast-render path out idle
+              (if (Opts on? opts "--svg") (cast-svg-sink) (cast-frames-sink (first around) (rest around))))))))
     (unless (if (null? to) #t (< out 0)) (File close out))
     (if (str? answer) (%fail answer) answer)))
 ; ARGS, the command line after the launcher's options: the exit status.
@@ -152,6 +160,7 @@
         (do (%refuse (if (str=? command "") "no command" (Str8 append "no such command: " command)))
             (%say 2 (Opts usage cast-options))
             2))
+      ((if (Opts on? opts "--page") (Opts on? opts "--svg") #f) (%refuse "--page or --svg, not both"))
       ((null? path) (%refuse (Str8 append command ": no file")))
       ((not (null? (rest (rest words)))) (%refuse (Str8 append command ": one file")))
       ((if (null? speed) #t (= speed 0)) (%refuse (Str8 append "no such speed: " (Opts value opts "-s"))))

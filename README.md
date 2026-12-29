@@ -4,17 +4,19 @@ Terminal recording and playback written in
 [x-lang](https://github.com/jonruttan/x-lang): a program run on a terminal
 of its own, what it writes kept with its times in an
 [asciicast](https://docs.asciinema.org/manual/asciicast/v2/) file, that
-file replayed on a terminal, and rendered to frames a web page plays.
+file replayed on a terminal, and rendered to frames a web page plays or
+to an animated picture.
 
     x -l cast -- rec [-c COMMAND] [--overwrite] FILE
     x -l cast -- play [-s SPEED] [-i SECONDS] FILE
     x -l cast -- cat FILE
-    x -l cast -- render [-i SECONDS] [-o OUT] [--page] FILE
+    x -l cast -- render [-i SECONDS] [-o OUT] [--page | --svg] FILE
 
     x -l cast -- rec demo.cast
     x -l cast -- rec -c 'ls -l' listing.cast
     x -l cast -- play -s 2 -i 1.5 demo.cast
     x -l cast -- render --page -o demo.html demo.cast
+    x -l cast -- render --svg -o demo.svg demo.cast
 
 ## Install
 
@@ -121,6 +123,27 @@ The colours are CSS custom properties on `.x-cast`: `--x-cast-fg` and
 for the sixteen named colours, which are xterm's unless a page sets them.
 The font is the element's `font`.
 
+### An animated picture
+
+`--svg` writes an SVG file that plays by itself, for a place that runs no
+script: a README on a code host shows it as an image.
+
+    x -l cast -- render -i 2 --svg -o demo.svg demo.cast
+
+    ![demo](demo.svg)
+
+It is animated by CSS alone. Each form a row takes is drawn once, and
+shown from the moment the row took it to the moment it changed; the
+cursor is one rectangle that moves. The picture plays, holds its last
+frame for two seconds, and starts again. A reader who asks for reduced
+motion sees the last frame, still.
+
+The picture keeps the size the recording began at: rows a later size
+adds are not drawn. It does not blink. Its colours are xterm's, written
+into it. It is built whole before it is written, so it takes more memory
+than a frame file does, and a long recording makes a large picture: it
+suits a short one.
+
 ### The frame file
 
 One JSON object, a frame a line:
@@ -147,8 +170,8 @@ the page's font draws it.
 
 ## Not yet
 
-An animated SVG of the frames, recording a pane of x-tmux through
-`pipe-pane`, recorded input, markers, and asciicast version 1.
+Recording a pane of x-tmux through `pipe-pane`, recorded input, markers,
+and asciicast version 1.
 
 ## Tests
 

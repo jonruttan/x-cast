@@ -14,7 +14,7 @@ before a file is touched.
 (Opts usage cast-options)
 ```
 ---
-    "Usage: x -l cast -- COMMAND [OPTIONS] FILE\n\nRecord a terminal session, replay it, and render it for a web page.\n\nCommands:\n\trec FILE\t\t\tRecord the shell, or a command, to FILE\n\tplay FILE\t\t\tReplay FILE at the pace it was recorded\n\tcat FILE\t\t\tWrite what FILE recorded, with no waits\n\trender FILE\t\t\tWrite FILE as frames a page plays\n\nOptions:\n\t-c,--command COMMAND\t\trec: run COMMAND, not the shell\n\t--overwrite\t\t\trec: write over FILE when it is there\n\t-s,--speed SPEED\t\tplay: SPEED times the pace (default 1)\n\t-i,--idle-time-limit SECONDS\tplay, render: longest wait, in seconds\n\t-o,--output OUT\t\t\trender: write to OUT, not standard output\n\t--page\t\t\t\trender: write a page that plays the frames\n\t-V,--version\t\t\tPrint the version and exit\n\t-h,--help\t\t\tPrint this help and exit\n"
+    "Usage: x -l cast -- COMMAND [OPTIONS] FILE\n\nRecord a terminal session, replay it, and render it for a web page.\n\nCommands:\n\trec FILE\t\t\tRecord the shell, or a command, to FILE\n\tplay FILE\t\t\tReplay FILE at the pace it was recorded\n\tcat FILE\t\t\tWrite what FILE recorded, with no waits\n\trender FILE\t\t\tWrite FILE as frames a page plays\n\nOptions:\n\t-c,--command COMMAND\t\trec: run COMMAND, not the shell\n\t--overwrite\t\t\trec: write over FILE when it is there\n\t-s,--speed SPEED\t\tplay: SPEED times the pace (default 1)\n\t-i,--idle-time-limit SECONDS\tplay, render: longest wait, in seconds\n\t-o,--output OUT\t\t\trender: write to OUT, not standard output\n\t--page\t\t\t\trender: write a page that plays the frames\n\t--svg\t\t\t\trender: write an animated SVG picture\n\t-V,--version\t\t\tPrint the version and exit\n\t-h,--help\t\t\tPrint this help and exit\n"
 
 ## numbers
 
@@ -138,3 +138,27 @@ elements: the frames, and the player.
 ```
 ---
     (1 "")
+
+### render --svg writes a picture, status 0
+
+```x
+(import cast/cli cast-main)
+(def path (spec-file "{\"version\": 2, \"width\": 20, \"height\": 4}\n[0.5, \"o\", \"hi\"]\n"))
+(def to (spec-path))
+(def status (cast-main (list "render" "--svg" "-o" to path)))
+(def text (File read-all to))
+(File unlink path)
+(File unlink to)
+(list status (Str8 index-of "<svg xmlns=" text) (not (null? (Str8 index-of ">hi</text>" text))))
+```
+---
+    (0 0 #t)
+
+### --page and --svg together are refused, status 2
+
+```x
+(import cast/cli cast-main)
+(cast-main (list "render" "--page" "--svg" "a.cast"))
+```
+---
+    2

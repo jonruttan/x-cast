@@ -73,7 +73,9 @@ cursor.  The frame is at the time of the new size.
 
 ```x
 (import cast/render cast-render)
-(list (cast-render "/dev/null" 1 () "" "") (cast-render "/no/such/file.cast" 1 () "" ""))
+(import cast/frames cast-frames-sink)
+(list (cast-render "/dev/null" 1 () (cast-frames-sink "" ""))
+      (cast-render "/no/such/file.cast" 1 () (cast-frames-sink "" "")))
 ```
 ---
     ("/dev/null: not a recording" "/no/such/file.cast: cannot be read")

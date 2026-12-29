@@ -106,14 +106,29 @@
 ; The recording TEXT rendered by cast-render with IDLE: (ANSWER . FILE),
 ; FILE the frame file's text.
 (import cast/render cast-render)
+(import cast/frames cast-frames-sink)
 (def spec-render
   (fn (_ text idle)
     (def path (spec-file text))
     (def to (spec-path))
     (def out (File open to (list (lit wronly) (lit creat) (lit trunc))))
-    (def answer (cast-render path out idle "" ""))
+    (def answer (cast-render path out idle (cast-frames-sink "" "")))
     (File close out)
     (def wrote (File read-all to))
     (File unlink path)
     (File unlink to)
     (pair answer wrote)))
+
+; The recording TEXT rendered by cast-render as an SVG: the picture.
+(import cast/svg cast-svg-sink)
+(def spec-svg
+  (fn (_ text)
+    (def path (spec-file text))
+    (def to (spec-path))
+    (def out (File open to (list (lit wronly) (lit creat) (lit trunc))))
+    (cast-render path out () (cast-svg-sink))
+    (File close out)
+    (def wrote (File read-all to))
+    (File unlink path)
+    (File unlink to)
+    wrote))
