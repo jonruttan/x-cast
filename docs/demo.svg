@@ -1,0 +1,268 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 372 324" width="520" height="453" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="10" fill="#e5e5e5" xml:space="preserve">
+<style>.r,.c{animation-duration:13.487s;animation-timing-function:step-end;animation-iteration-count:infinite}text{white-space:pre}.r{visibility:hidden}.c{animation-name:c}@media (prefers-reduced-motion:reduce){.r,.c{animation:none}.e{visibility:visible}.c{visibility:hidden}}
+@keyframes c{0.0667%{visibility:visible;transform:translate(18px,0px)}0.4226%{visibility:visible;transform:translate(24px,0px)}0.7414%{visibility:visible;transform:translate(30px,0px)}1.1047%{visibility:visible;transform:translate(36px,0px)}1.4532%{visibility:visible;transform:translate(42px,0px)}1.8091%{visibility:visible;transform:translate(48px,0px)}2.1279%{visibility:visible;transform:translate(54px,0px)}2.5209%{visibility:visible;transform:translate(60px,0px)}2.9139%{visibility:visible;transform:translate(66px,0px)}3.4255%{visibility:visible;transform:translate(72px,0px)}3.7814%{visibility:visible;transform:translate(78px,0px)}4.1299%{visibility:visible;transform:translate(84px,0px)}4.4635%{visibility:visible;transform:translate(90px,0px)}4.8194%{visibility:visible;transform:translate(96px,0px)}5.1753%{visibility:visible;transform:translate(102px,0px)}5.5238%{visibility:visible;transform:translate(108px,0px)}5.8797%{visibility:visible;transform:translate(114px,0px)}6.2356%{visibility:visible;transform:translate(120px,0px)}6.5618%{visibility:visible;transform:translate(126px,0px)}6.8806%{visibility:visible;transform:translate(132px,0px)}7.2365%{visibility:visible;transform:translate(138px,0px)}7.5850%{visibility:visible;transform:translate(144px,0px)}7.9335%{visibility:visible;transform:translate(150px,0px)}8.2894%{visibility:visible;transform:translate(156px,0px)}8.8381%{visibility:visible;transform:translate(162px,0px)}8.9938%{visibility:visible;transform:translate(168px,0px)}9.3497%{visibility:visible;transform:translate(174px,0px)}9.7056%{visibility:visible;transform:translate(180px,0px)}10.0615%{visibility:visible;transform:translate(186px,0px)}10.4322%{visibility:visible;transform:translate(192px,0px)}10.7881%{visibility:visible;transform:translate(198px,0px)}11.1366%{visibility:visible;transform:translate(204px,0px)}11.4851%{visibility:visible;transform:translate(210px,0px)}11.8410%{visibility:visible;transform:translate(216px,0px)}15.2294%{visibility:visible;transform:translate(0px,13px)}18.3287%{visibility:visible;transform:translate(0px,26px)}18.5437%{visibility:visible;transform:translate(0px,117px)}26.0621%{visibility:visible;transform:translate(18px,117px)}26.3957%{visibility:visible;transform:translate(24px,117px)}26.7368%{visibility:visible;transform:translate(30px,117px)}27.0853%{visibility:visible;transform:translate(36px,117px)}27.4338%{visibility:visible;transform:translate(42px,117px)}27.7526%{visibility:visible;transform:translate(48px,117px)}28.1085%{visibility:visible;transform:translate(54px,117px)}28.4718%{visibility:visible;transform:translate(60px,117px)}28.8500%{visibility:visible;transform:translate(66px,117px)}29.1910%{visibility:visible;transform:translate(72px,117px)}29.5469%{visibility:visible;transform:translate(78px,117px)}29.8880%{visibility:visible;transform:translate(84px,117px)}30.2068%{visibility:visible;transform:translate(90px,117px)}30.5701%{visibility:visible;transform:translate(96px,117px)}30.9112%{visibility:visible;transform:translate(102px,117px)}31.2523%{visibility:visible;transform:translate(108px,117px)}31.5859%{visibility:visible;transform:translate(114px,117px)}31.9344%{visibility:visible;transform:translate(120px,117px)}32.2903%{visibility:visible;transform:translate(126px,117px)}32.6165%{visibility:visible;transform:translate(132px,117px)}33.0021%{visibility:visible;transform:translate(138px,117px)}33.3580%{visibility:visible;transform:translate(144px,117px)}33.7287%{visibility:visible;transform:translate(150px,117px)}34.0846%{visibility:visible;transform:translate(156px,117px)}34.4331%{visibility:visible;transform:translate(162px,117px)}34.7593%{visibility:visible;transform:translate(168px,117px)}35.1152%{visibility:visible;transform:translate(174px,117px)}35.4711%{visibility:visible;transform:translate(180px,117px)}38.8670%{visibility:visible;transform:translate(0px,130px)}42.0997%{visibility:visible;transform:translate(0px,143px)}42.2999%{visibility:visible;transform:translate(0px,234px)}49.6774%{visibility:visible;transform:translate(18px,234px)}50.0407%{visibility:visible;transform:translate(24px,234px)}50.4189%{visibility:visible;transform:translate(30px,234px)}50.7674%{visibility:visible;transform:translate(36px,234px)}51.1233%{visibility:visible;transform:translate(42px,234px)}51.4940%{visibility:visible;transform:translate(48px,234px)}51.8499%{visibility:visible;transform:translate(54px,234px)}52.2280%{visibility:visible;transform:translate(60px,234px)}52.5913%{visibility:visible;transform:translate(66px,234px)}52.9472%{visibility:visible;transform:translate(72px,234px)}53.2957%{visibility:visible;transform:translate(78px,234px)}53.6516%{visibility:visible;transform:translate(84px,234px)}53.9927%{visibility:visible;transform:translate(90px,234px)}54.3708%{visibility:visible;transform:translate(96px,234px)}54.7193%{visibility:visible;transform:translate(102px,234px)}55.0604%{visibility:visible;transform:translate(108px,234px)}55.4089%{visibility:visible;transform:translate(114px,234px)}55.7648%{visibility:visible;transform:translate(120px,234px)}56.1207%{visibility:visible;transform:translate(126px,234px)}56.4840%{visibility:visible;transform:translate(132px,234px)}56.8621%{visibility:visible;transform:translate(138px,234px)}57.2254%{visibility:visible;transform:translate(144px,234px)}57.5813%{visibility:visible;transform:translate(150px,234px)}57.9298%{visibility:visible;transform:translate(156px,234px)}58.2635%{visibility:visible;transform:translate(162px,234px)}58.6194%{visibility:visible;transform:translate(168px,234px)}58.9975%{visibility:visible;transform:translate(174px,234px)}59.3756%{visibility:visible;transform:translate(180px,234px)}59.7241%{visibility:visible;transform:translate(186px,234px)}60.0800%{visibility:visible;transform:translate(192px,234px)}60.4359%{visibility:visible;transform:translate(198px,234px)}60.7992%{visibility:visible;transform:translate(204px,234px)}61.1551%{visibility:visible;transform:translate(210px,234px)}61.5036%{visibility:visible;transform:translate(216px,234px)}61.8595%{visibility:visible;transform:translate(222px,234px)}62.2080%{visibility:visible;transform:translate(228px,234px)}62.5565%{visibility:visible;transform:translate(234px,234px)}62.9050%{visibility:visible;transform:translate(240px,234px)}63.2683%{visibility:visible;transform:translate(246px,234px)}63.6316%{visibility:visible;transform:translate(252px,234px)}64.0023%{visibility:visible;transform:translate(258px,234px)}64.3508%{visibility:visible;transform:translate(264px,234px)}64.6919%{visibility:visible;transform:translate(270px,234px)}65.0404%{visibility:visible;transform:translate(276px,234px)}65.3963%{visibility:visible;transform:translate(282px,234px)}65.7447%{visibility:visible;transform:translate(288px,234px)}66.1155%{visibility:visible;transform:translate(294px,234px)}66.4862%{visibility:visible;transform:translate(300px,234px)}66.8347%{visibility:visible;transform:translate(306px,234px)}70.2083%{visibility:visible;transform:translate(0px,247px)}81.4043%{visibility:visible;transform:translate(18px,247px)}81.7379%{visibility:visible;transform:translate(24px,247px)}85.1709%{visibility:visible;transform:translate(12px,286px)}}
+@keyframes k0{0.0667%{visibility:visible}0.4226%{visibility:hidden}}
+@keyframes k1{0.4226%{visibility:visible}0.7414%{visibility:hidden}}
+@keyframes k2{0.7414%{visibility:visible}1.1047%{visibility:hidden}}
+@keyframes k3{1.1047%{visibility:visible}1.4532%{visibility:hidden}}
+@keyframes k4{1.4532%{visibility:visible}1.8091%{visibility:hidden}}
+@keyframes k5{1.8091%{visibility:visible}2.1279%{visibility:hidden}}
+@keyframes k6{2.1279%{visibility:visible}2.5209%{visibility:hidden}}
+@keyframes k7{2.5209%{visibility:visible}2.9139%{visibility:hidden}}
+@keyframes k8{2.9139%{visibility:visible}3.4255%{visibility:hidden}}
+@keyframes k9{3.4255%{visibility:visible}3.7814%{visibility:hidden}}
+@keyframes k10{3.7814%{visibility:visible}4.1299%{visibility:hidden}}
+@keyframes k11{4.1299%{visibility:visible}4.4635%{visibility:hidden}}
+@keyframes k12{4.4635%{visibility:visible}4.8194%{visibility:hidden}}
+@keyframes k13{4.8194%{visibility:visible}5.1753%{visibility:hidden}}
+@keyframes k14{5.1753%{visibility:visible}5.5238%{visibility:hidden}}
+@keyframes k15{5.5238%{visibility:visible}5.8797%{visibility:hidden}}
+@keyframes k16{5.8797%{visibility:visible}6.2356%{visibility:hidden}}
+@keyframes k17{6.2356%{visibility:visible}6.5618%{visibility:hidden}}
+@keyframes k18{6.5618%{visibility:visible}6.8806%{visibility:hidden}}
+@keyframes k19{6.8806%{visibility:visible}7.2365%{visibility:hidden}}
+@keyframes k20{7.2365%{visibility:visible}7.5850%{visibility:hidden}}
+@keyframes k21{7.5850%{visibility:visible}7.9335%{visibility:hidden}}
+@keyframes k22{7.9335%{visibility:visible}8.2894%{visibility:hidden}}
+@keyframes k23{8.2894%{visibility:visible}8.8381%{visibility:hidden}}
+@keyframes k24{8.8381%{visibility:visible}8.9938%{visibility:hidden}}
+@keyframes k25{8.9938%{visibility:visible}9.3497%{visibility:hidden}}
+@keyframes k26{9.3497%{visibility:visible}9.7056%{visibility:hidden}}
+@keyframes k27{9.7056%{visibility:visible}10.0615%{visibility:hidden}}
+@keyframes k28{10.0615%{visibility:visible}10.4322%{visibility:hidden}}
+@keyframes k29{10.4322%{visibility:visible}10.7881%{visibility:hidden}}
+@keyframes k30{10.7881%{visibility:visible}11.1366%{visibility:hidden}}
+@keyframes k31{11.1366%{visibility:visible}11.4851%{visibility:hidden}}
+@keyframes k32{11.4851%{visibility:visible}11.8410%{visibility:hidden}}
+@keyframes k33{26.0621%{visibility:visible}26.3957%{visibility:hidden}}
+@keyframes k34{26.3957%{visibility:visible}26.7368%{visibility:hidden}}
+@keyframes k35{26.7368%{visibility:visible}27.0853%{visibility:hidden}}
+@keyframes k36{27.0853%{visibility:visible}27.4338%{visibility:hidden}}
+@keyframes k37{27.4338%{visibility:visible}27.7526%{visibility:hidden}}
+@keyframes k38{27.7526%{visibility:visible}28.1085%{visibility:hidden}}
+@keyframes k39{28.1085%{visibility:visible}28.4718%{visibility:hidden}}
+@keyframes k40{28.4718%{visibility:visible}28.8500%{visibility:hidden}}
+@keyframes k41{28.8500%{visibility:visible}29.1910%{visibility:hidden}}
+@keyframes k42{29.1910%{visibility:visible}29.5469%{visibility:hidden}}
+@keyframes k43{29.5469%{visibility:visible}29.8880%{visibility:hidden}}
+@keyframes k44{29.8880%{visibility:visible}30.2068%{visibility:hidden}}
+@keyframes k45{30.2068%{visibility:visible}30.5701%{visibility:hidden}}
+@keyframes k46{30.5701%{visibility:visible}30.9112%{visibility:hidden}}
+@keyframes k47{30.9112%{visibility:visible}31.2523%{visibility:hidden}}
+@keyframes k48{31.2523%{visibility:visible}31.5859%{visibility:hidden}}
+@keyframes k49{31.5859%{visibility:visible}31.9344%{visibility:hidden}}
+@keyframes k50{31.9344%{visibility:visible}32.2903%{visibility:hidden}}
+@keyframes k51{32.2903%{visibility:visible}32.6165%{visibility:hidden}}
+@keyframes k52{32.6165%{visibility:visible}33.0021%{visibility:hidden}}
+@keyframes k53{33.0021%{visibility:visible}33.3580%{visibility:hidden}}
+@keyframes k54{33.3580%{visibility:visible}33.7287%{visibility:hidden}}
+@keyframes k55{33.7287%{visibility:visible}34.0846%{visibility:hidden}}
+@keyframes k56{34.0846%{visibility:visible}34.4331%{visibility:hidden}}
+@keyframes k57{34.4331%{visibility:visible}34.7593%{visibility:hidden}}
+@keyframes k58{34.7593%{visibility:visible}35.1152%{visibility:hidden}}
+@keyframes k59{35.1152%{visibility:visible}35.4711%{visibility:hidden}}
+@keyframes k60{49.6774%{visibility:visible}50.0407%{visibility:hidden}}
+@keyframes k61{50.0407%{visibility:visible}50.4189%{visibility:hidden}}
+@keyframes k62{50.4189%{visibility:visible}50.7674%{visibility:hidden}}
+@keyframes k63{50.7674%{visibility:visible}51.1233%{visibility:hidden}}
+@keyframes k64{51.1233%{visibility:visible}51.4940%{visibility:hidden}}
+@keyframes k65{51.4940%{visibility:visible}51.8499%{visibility:hidden}}
+@keyframes k66{51.8499%{visibility:visible}52.2280%{visibility:hidden}}
+@keyframes k67{52.2280%{visibility:visible}52.5913%{visibility:hidden}}
+@keyframes k68{52.5913%{visibility:visible}52.9472%{visibility:hidden}}
+@keyframes k69{52.9472%{visibility:visible}53.2957%{visibility:hidden}}
+@keyframes k70{53.2957%{visibility:visible}53.6516%{visibility:hidden}}
+@keyframes k71{53.6516%{visibility:visible}53.9927%{visibility:hidden}}
+@keyframes k72{53.9927%{visibility:visible}54.3708%{visibility:hidden}}
+@keyframes k73{54.3708%{visibility:visible}54.7193%{visibility:hidden}}
+@keyframes k74{54.7193%{visibility:visible}55.0604%{visibility:hidden}}
+@keyframes k75{55.0604%{visibility:visible}55.4089%{visibility:hidden}}
+@keyframes k76{55.4089%{visibility:visible}55.7648%{visibility:hidden}}
+@keyframes k77{55.7648%{visibility:visible}56.1207%{visibility:hidden}}
+@keyframes k78{56.1207%{visibility:visible}56.4840%{visibility:hidden}}
+@keyframes k79{56.4840%{visibility:visible}56.8621%{visibility:hidden}}
+@keyframes k80{56.8621%{visibility:visible}57.2254%{visibility:hidden}}
+@keyframes k81{57.2254%{visibility:visible}57.5813%{visibility:hidden}}
+@keyframes k82{57.5813%{visibility:visible}57.9298%{visibility:hidden}}
+@keyframes k83{57.9298%{visibility:visible}58.2635%{visibility:hidden}}
+@keyframes k84{58.2635%{visibility:visible}58.6194%{visibility:hidden}}
+@keyframes k85{58.6194%{visibility:visible}58.9975%{visibility:hidden}}
+@keyframes k86{58.9975%{visibility:visible}59.3756%{visibility:hidden}}
+@keyframes k87{59.3756%{visibility:visible}59.7241%{visibility:hidden}}
+@keyframes k88{59.7241%{visibility:visible}60.0800%{visibility:hidden}}
+@keyframes k89{60.0800%{visibility:visible}60.4359%{visibility:hidden}}
+@keyframes k90{60.4359%{visibility:visible}60.7992%{visibility:hidden}}
+@keyframes k91{60.7992%{visibility:visible}61.1551%{visibility:hidden}}
+@keyframes k92{61.1551%{visibility:visible}61.5036%{visibility:hidden}}
+@keyframes k93{61.5036%{visibility:visible}61.8595%{visibility:hidden}}
+@keyframes k94{61.8595%{visibility:visible}62.2080%{visibility:hidden}}
+@keyframes k95{62.2080%{visibility:visible}62.5565%{visibility:hidden}}
+@keyframes k96{62.5565%{visibility:visible}62.9050%{visibility:hidden}}
+@keyframes k97{62.9050%{visibility:visible}63.2683%{visibility:hidden}}
+@keyframes k98{63.2683%{visibility:visible}63.6316%{visibility:hidden}}
+@keyframes k99{63.6316%{visibility:visible}64.0023%{visibility:hidden}}
+@keyframes k100{64.0023%{visibility:visible}64.3508%{visibility:hidden}}
+@keyframes k101{64.3508%{visibility:visible}64.6919%{visibility:hidden}}
+@keyframes k102{64.6919%{visibility:visible}65.0404%{visibility:hidden}}
+@keyframes k103{65.0404%{visibility:visible}65.3963%{visibility:hidden}}
+@keyframes k104{65.3963%{visibility:visible}65.7447%{visibility:hidden}}
+@keyframes k105{65.7447%{visibility:visible}66.1155%{visibility:hidden}}
+@keyframes k106{66.1155%{visibility:visible}66.4862%{visibility:hidden}}
+@keyframes k107{66.4862%{visibility:visible}66.8347%{visibility:hidden}}
+@keyframes k108{81.4043%{visibility:visible}81.7379%{visibility:hidden}}
+@keyframes k109{11.8410%{visibility:visible}}
+@keyframes k110{18.3287%{visibility:visible}}
+@keyframes k111{18.5437%{visibility:visible}}
+@keyframes k112{18.5437%{visibility:visible}}
+@keyframes k113{18.5437%{visibility:visible}}
+@keyframes k114{18.5437%{visibility:visible}}
+@keyframes k115{18.5437%{visibility:visible}}
+@keyframes k116{18.5437%{visibility:visible}}
+@keyframes k117{35.4711%{visibility:visible}}
+@keyframes k118{42.0997%{visibility:visible}}
+@keyframes k119{42.2999%{visibility:visible}}
+@keyframes k120{42.2999%{visibility:visible}}
+@keyframes k121{42.2999%{visibility:visible}}
+@keyframes k122{42.2999%{visibility:visible}}
+@keyframes k123{42.2999%{visibility:visible}}
+@keyframes k124{42.2999%{visibility:visible}}
+@keyframes k125{66.8347%{visibility:visible}}
+@keyframes k126{81.7379%{visibility:visible}}
+@keyframes k127{85.1709%{visibility:visible}}
+@keyframes k128{85.1709%{visibility:visible}}
+@keyframes k129{85.1709%{visibility:visible}}</style>
+<rect width="100%" height="100%" rx="4" fill="#000000"/>
+<g transform="translate(6,6)">
+<g class="r" style="animation-name:k0"><text x="0" y="10" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="10" textLength="12"> x</text></g>
+<g class="r" style="animation-name:k1"><text x="0" y="10" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="10" textLength="12"> x</text></g>
+<g class="r" style="animation-name:k2"><text x="0" y="10" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="10" textLength="24"> x -</text></g>
+<g class="r" style="animation-name:k3"><text x="0" y="10" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="10" textLength="30"> x -l</text></g>
+<g class="r" style="animation-name:k4"><text x="0" y="10" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="10" textLength="30"> x -l</text></g>
+<g class="r" style="animation-name:k5"><text x="0" y="10" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="10" textLength="42"> x -l c</text></g>
+<g class="r" style="animation-name:k6"><text x="0" y="10" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="10" textLength="48"> x -l ca</text></g>
+<g class="r" style="animation-name:k7"><text x="0" y="10" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="10" textLength="54"> x -l cas</text></g>
+<g class="r" style="animation-name:k8"><text x="0" y="10" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="10" textLength="60"> x -l cast</text></g>
+<g class="r" style="animation-name:k9"><text x="0" y="10" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="10" textLength="60"> x -l cast</text></g>
+<g class="r" style="animation-name:k10"><text x="0" y="10" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="10" textLength="72"> x -l cast -</text></g>
+<g class="r" style="animation-name:k11"><text x="0" y="10" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="10" textLength="78"> x -l cast --</text></g>
+<g class="r" style="animation-name:k12"><text x="0" y="10" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="10" textLength="78"> x -l cast --</text></g>
+<g class="r" style="animation-name:k13"><text x="0" y="10" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="10" textLength="90"> x -l cast -- r</text></g>
+<g class="r" style="animation-name:k14"><text x="0" y="10" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="10" textLength="96"> x -l cast -- re</text></g>
+<g class="r" style="animation-name:k15"><text x="0" y="10" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="10" textLength="102"> x -l cast -- rec</text></g>
+<g class="r" style="animation-name:k16"><text x="0" y="10" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="10" textLength="102"> x -l cast -- rec</text></g>
+<g class="r" style="animation-name:k17"><text x="0" y="10" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="10" textLength="114"> x -l cast -- rec -</text></g>
+<g class="r" style="animation-name:k18"><text x="0" y="10" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="10" textLength="120"> x -l cast -- rec -c</text></g>
+<g class="r" style="animation-name:k19"><text x="0" y="10" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="10" textLength="120"> x -l cast -- rec -c</text></g>
+<g class="r" style="animation-name:k20"><text x="0" y="10" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="10" textLength="132"> x -l cast -- rec -c c</text></g>
+<g class="r" style="animation-name:k21"><text x="0" y="10" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="10" textLength="138"> x -l cast -- rec -c ca</text></g>
+<g class="r" style="animation-name:k22"><text x="0" y="10" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="10" textLength="144"> x -l cast -- rec -c cal</text></g>
+<g class="r" style="animation-name:k23"><text x="0" y="10" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="10" textLength="144"> x -l cast -- rec -c cal</text></g>
+<g class="r" style="animation-name:k24"><text x="0" y="10" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="10" textLength="156"> x -l cast -- rec -c cal m</text></g>
+<g class="r" style="animation-name:k25"><text x="0" y="10" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="10" textLength="162"> x -l cast -- rec -c cal mo</text></g>
+<g class="r" style="animation-name:k26"><text x="0" y="10" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="10" textLength="168"> x -l cast -- rec -c cal mon</text></g>
+<g class="r" style="animation-name:k27"><text x="0" y="10" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="10" textLength="174"> x -l cast -- rec -c cal mont</text></g>
+<g class="r" style="animation-name:k28"><text x="0" y="10" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="10" textLength="180"> x -l cast -- rec -c cal month</text></g>
+<g class="r" style="animation-name:k29"><text x="0" y="10" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="10" textLength="186"> x -l cast -- rec -c cal month.</text></g>
+<g class="r" style="animation-name:k30"><text x="0" y="10" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="10" textLength="192"> x -l cast -- rec -c cal month.c</text></g>
+<g class="r" style="animation-name:k31"><text x="0" y="10" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="10" textLength="198"> x -l cast -- rec -c cal month.ca</text></g>
+<g class="r" style="animation-name:k32"><text x="0" y="10" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="10" textLength="204"> x -l cast -- rec -c cal month.cas</text></g>
+<g class="r" style="animation-name:k33"><text x="0" y="127" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="127" textLength="12"> x</text></g>
+<g class="r" style="animation-name:k34"><text x="0" y="127" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="127" textLength="12"> x</text></g>
+<g class="r" style="animation-name:k35"><text x="0" y="127" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="127" textLength="24"> x -</text></g>
+<g class="r" style="animation-name:k36"><text x="0" y="127" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="127" textLength="30"> x -l</text></g>
+<g class="r" style="animation-name:k37"><text x="0" y="127" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="127" textLength="30"> x -l</text></g>
+<g class="r" style="animation-name:k38"><text x="0" y="127" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="127" textLength="42"> x -l c</text></g>
+<g class="r" style="animation-name:k39"><text x="0" y="127" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="127" textLength="48"> x -l ca</text></g>
+<g class="r" style="animation-name:k40"><text x="0" y="127" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="127" textLength="54"> x -l cas</text></g>
+<g class="r" style="animation-name:k41"><text x="0" y="127" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="127" textLength="60"> x -l cast</text></g>
+<g class="r" style="animation-name:k42"><text x="0" y="127" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="127" textLength="60"> x -l cast</text></g>
+<g class="r" style="animation-name:k43"><text x="0" y="127" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="127" textLength="72"> x -l cast -</text></g>
+<g class="r" style="animation-name:k44"><text x="0" y="127" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="127" textLength="78"> x -l cast --</text></g>
+<g class="r" style="animation-name:k45"><text x="0" y="127" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="127" textLength="78"> x -l cast --</text></g>
+<g class="r" style="animation-name:k46"><text x="0" y="127" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="127" textLength="90"> x -l cast -- p</text></g>
+<g class="r" style="animation-name:k47"><text x="0" y="127" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="127" textLength="96"> x -l cast -- pl</text></g>
+<g class="r" style="animation-name:k48"><text x="0" y="127" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="127" textLength="102"> x -l cast -- pla</text></g>
+<g class="r" style="animation-name:k49"><text x="0" y="127" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="127" textLength="108"> x -l cast -- play</text></g>
+<g class="r" style="animation-name:k50"><text x="0" y="127" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="127" textLength="108"> x -l cast -- play</text></g>
+<g class="r" style="animation-name:k51"><text x="0" y="127" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="127" textLength="120"> x -l cast -- play m</text></g>
+<g class="r" style="animation-name:k52"><text x="0" y="127" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="127" textLength="126"> x -l cast -- play mo</text></g>
+<g class="r" style="animation-name:k53"><text x="0" y="127" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="127" textLength="132"> x -l cast -- play mon</text></g>
+<g class="r" style="animation-name:k54"><text x="0" y="127" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="127" textLength="138"> x -l cast -- play mont</text></g>
+<g class="r" style="animation-name:k55"><text x="0" y="127" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="127" textLength="144"> x -l cast -- play month</text></g>
+<g class="r" style="animation-name:k56"><text x="0" y="127" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="127" textLength="150"> x -l cast -- play month.</text></g>
+<g class="r" style="animation-name:k57"><text x="0" y="127" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="127" textLength="156"> x -l cast -- play month.c</text></g>
+<g class="r" style="animation-name:k58"><text x="0" y="127" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="127" textLength="162"> x -l cast -- play month.ca</text></g>
+<g class="r" style="animation-name:k59"><text x="0" y="127" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="127" textLength="168"> x -l cast -- play month.cas</text></g>
+<g class="r" style="animation-name:k60"><text x="0" y="244" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="244" textLength="12"> x</text></g>
+<g class="r" style="animation-name:k61"><text x="0" y="244" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="244" textLength="12"> x</text></g>
+<g class="r" style="animation-name:k62"><text x="0" y="244" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="244" textLength="24"> x -</text></g>
+<g class="r" style="animation-name:k63"><text x="0" y="244" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="244" textLength="30"> x -l</text></g>
+<g class="r" style="animation-name:k64"><text x="0" y="244" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="244" textLength="30"> x -l</text></g>
+<g class="r" style="animation-name:k65"><text x="0" y="244" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="244" textLength="42"> x -l c</text></g>
+<g class="r" style="animation-name:k66"><text x="0" y="244" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="244" textLength="48"> x -l ca</text></g>
+<g class="r" style="animation-name:k67"><text x="0" y="244" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="244" textLength="54"> x -l cas</text></g>
+<g class="r" style="animation-name:k68"><text x="0" y="244" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="244" textLength="60"> x -l cast</text></g>
+<g class="r" style="animation-name:k69"><text x="0" y="244" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="244" textLength="60"> x -l cast</text></g>
+<g class="r" style="animation-name:k70"><text x="0" y="244" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="244" textLength="72"> x -l cast -</text></g>
+<g class="r" style="animation-name:k71"><text x="0" y="244" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="244" textLength="78"> x -l cast --</text></g>
+<g class="r" style="animation-name:k72"><text x="0" y="244" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="244" textLength="78"> x -l cast --</text></g>
+<g class="r" style="animation-name:k73"><text x="0" y="244" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="244" textLength="90"> x -l cast -- r</text></g>
+<g class="r" style="animation-name:k74"><text x="0" y="244" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="244" textLength="96"> x -l cast -- re</text></g>
+<g class="r" style="animation-name:k75"><text x="0" y="244" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="244" textLength="102"> x -l cast -- ren</text></g>
+<g class="r" style="animation-name:k76"><text x="0" y="244" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="244" textLength="108"> x -l cast -- rend</text></g>
+<g class="r" style="animation-name:k77"><text x="0" y="244" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="244" textLength="114"> x -l cast -- rende</text></g>
+<g class="r" style="animation-name:k78"><text x="0" y="244" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="244" textLength="120"> x -l cast -- render</text></g>
+<g class="r" style="animation-name:k79"><text x="0" y="244" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="244" textLength="120"> x -l cast -- render</text></g>
+<g class="r" style="animation-name:k80"><text x="0" y="244" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="244" textLength="132"> x -l cast -- render -</text></g>
+<g class="r" style="animation-name:k81"><text x="0" y="244" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="244" textLength="138"> x -l cast -- render --</text></g>
+<g class="r" style="animation-name:k82"><text x="0" y="244" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="244" textLength="144"> x -l cast -- render --s</text></g>
+<g class="r" style="animation-name:k83"><text x="0" y="244" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="244" textLength="150"> x -l cast -- render --sv</text></g>
+<g class="r" style="animation-name:k84"><text x="0" y="244" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="244" textLength="156"> x -l cast -- render --svg</text></g>
+<g class="r" style="animation-name:k85"><text x="0" y="244" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="244" textLength="156"> x -l cast -- render --svg</text></g>
+<g class="r" style="animation-name:k86"><text x="0" y="244" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="244" textLength="168"> x -l cast -- render --svg -</text></g>
+<g class="r" style="animation-name:k87"><text x="0" y="244" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="244" textLength="174"> x -l cast -- render --svg -o</text></g>
+<g class="r" style="animation-name:k88"><text x="0" y="244" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="244" textLength="174"> x -l cast -- render --svg -o</text></g>
+<g class="r" style="animation-name:k89"><text x="0" y="244" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="244" textLength="186"> x -l cast -- render --svg -o m</text></g>
+<g class="r" style="animation-name:k90"><text x="0" y="244" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="244" textLength="192"> x -l cast -- render --svg -o mo</text></g>
+<g class="r" style="animation-name:k91"><text x="0" y="244" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="244" textLength="198"> x -l cast -- render --svg -o mon</text></g>
+<g class="r" style="animation-name:k92"><text x="0" y="244" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="244" textLength="204"> x -l cast -- render --svg -o mont</text></g>
+<g class="r" style="animation-name:k93"><text x="0" y="244" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="244" textLength="210"> x -l cast -- render --svg -o month</text></g>
+<g class="r" style="animation-name:k94"><text x="0" y="244" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="244" textLength="216"> x -l cast -- render --svg -o month.</text></g>
+<g class="r" style="animation-name:k95"><text x="0" y="244" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="244" textLength="222"> x -l cast -- render --svg -o month.s</text></g>
+<g class="r" style="animation-name:k96"><text x="0" y="244" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="244" textLength="228"> x -l cast -- render --svg -o month.sv</text></g>
+<g class="r" style="animation-name:k97"><text x="0" y="244" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="244" textLength="234"> x -l cast -- render --svg -o month.svg</text></g>
+<g class="r" style="animation-name:k98"><text x="0" y="244" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="244" textLength="234"> x -l cast -- render --svg -o month.svg</text></g>
+<g class="r" style="animation-name:k99"><text x="0" y="244" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="244" textLength="246"> x -l cast -- render --svg -o month.svg m</text></g>
+<g class="r" style="animation-name:k100"><text x="0" y="244" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="244" textLength="252"> x -l cast -- render --svg -o month.svg mo</text></g>
+<g class="r" style="animation-name:k101"><text x="0" y="244" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="244" textLength="258"> x -l cast -- render --svg -o month.svg mon</text></g>
+<g class="r" style="animation-name:k102"><text x="0" y="244" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="244" textLength="264"> x -l cast -- render --svg -o month.svg mont</text></g>
+<g class="r" style="animation-name:k103"><text x="0" y="244" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="244" textLength="270"> x -l cast -- render --svg -o month.svg month</text></g>
+<g class="r" style="animation-name:k104"><text x="0" y="244" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="244" textLength="276"> x -l cast -- render --svg -o month.svg month.</text></g>
+<g class="r" style="animation-name:k105"><text x="0" y="244" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="244" textLength="282"> x -l cast -- render --svg -o month.svg month.c</text></g>
+<g class="r" style="animation-name:k106"><text x="0" y="244" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="244" textLength="288"> x -l cast -- render --svg -o month.svg month.ca</text></g>
+<g class="r" style="animation-name:k107"><text x="0" y="244" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="244" textLength="294"> x -l cast -- render --svg -o month.svg month.cas</text></g>
+<g class="r" style="animation-name:k108"><text x="0" y="257" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="257" textLength="12"> l</text></g>
+<g class="r e" style="animation-name:k109"><text x="0" y="10" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="10" textLength="210"> x -l cast -- rec -c cal month.cast</text></g>
+<g class="r e" style="animation-name:k110"><text x="0" y="23" textLength="96">   December 2026</text></g>
+<g class="r e" style="animation-name:k111"><text x="0" y="36" textLength="120">Su Mo Tu We Th Fr Sa</text></g>
+<g class="r e" style="animation-name:k112"><text x="0" y="49" textLength="120">       1  2  3  4  5</text></g>
+<g class="r e" style="animation-name:k113"><text x="0" y="62" textLength="120"> 6  7  8  9 10 11 12</text></g>
+<g class="r e" style="animation-name:k114"><text x="0" y="75" textLength="120">13 14 15 16 17 18 19</text></g>
+<g class="r e" style="animation-name:k115"><text x="0" y="88" textLength="120">20 21 22 23 24 25 26</text></g>
+<g class="r e" style="animation-name:k116"><text x="0" y="101" textLength="36">27 28 </text><rect x="36" y="91" width="12" height="13" fill="#e5e5e5"/><text x="36" y="101" textLength="12" fill="#000000">29</text><text x="48" y="101" textLength="36"> 30 31</text></g>
+<g class="r e" style="animation-name:k117"><text x="0" y="127" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="127" textLength="174"> x -l cast -- play month.cast</text></g>
+<g class="r e" style="animation-name:k118"><text x="0" y="140" textLength="96">   December 2026</text></g>
+<g class="r e" style="animation-name:k119"><text x="0" y="153" textLength="120">Su Mo Tu We Th Fr Sa</text></g>
+<g class="r e" style="animation-name:k120"><text x="0" y="166" textLength="120">       1  2  3  4  5</text></g>
+<g class="r e" style="animation-name:k121"><text x="0" y="179" textLength="120"> 6  7  8  9 10 11 12</text></g>
+<g class="r e" style="animation-name:k122"><text x="0" y="192" textLength="120">13 14 15 16 17 18 19</text></g>
+<g class="r e" style="animation-name:k123"><text x="0" y="205" textLength="120">20 21 22 23 24 25 26</text></g>
+<g class="r e" style="animation-name:k124"><text x="0" y="218" textLength="36">27 28 </text><rect x="36" y="208" width="12" height="13" fill="#e5e5e5"/><text x="36" y="218" textLength="12" fill="#000000">29</text><text x="48" y="218" textLength="36"> 30 31</text></g>
+<g class="r e" style="animation-name:k125"><text x="0" y="244" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="244" textLength="300"> x -l cast -- render --svg -o month.svg month.cast</text></g>
+<g class="r e" style="animation-name:k126"><text x="0" y="257" textLength="6" fill="#00cd00" font-weight="bold">$</text><text x="6" y="257" textLength="18"> ls</text></g>
+<g class="r e" style="animation-name:k127"><text x="0" y="270" textLength="60">month.cast</text></g>
+<g class="r e" style="animation-name:k128"><text x="0" y="283" textLength="54">month.svg</text></g>
+<g class="r e" style="animation-name:k129"><text x="0" y="296" textLength="6" fill="#00cd00" font-weight="bold">$</text></g>
+<rect class="c" width="6" height="13" fill="#e5e5e5" opacity="0.6"/>
+</g>
+</svg>
