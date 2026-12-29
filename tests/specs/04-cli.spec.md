@@ -14,7 +14,7 @@ before a file is touched.
 (Opts usage cast-options)
 ```
 ---
-    "Usage: x -l cast -- COMMAND [OPTIONS] FILE\n\nRecord a terminal session, replay it, and render it for a web page.\n\nCommands:\n\trec FILE\t\t\tRecord the shell, or a command, to FILE\n\tplay FILE\t\t\tReplay FILE at the pace it was recorded\n\tcat FILE\t\t\tWrite what FILE recorded, with no waits\n\trender FILE\t\t\tWrite FILE as frames a page plays\n\nOptions:\n\t-c,--command COMMAND\t\trec: run COMMAND, not the shell\n\t--overwrite\t\t\trec: write over FILE when it is there\n\t-s,--speed SPEED\t\tplay: SPEED times the pace (default 1)\n\t-i,--idle-time-limit SECONDS\tplay, render: longest wait, in seconds\n\t-o,--output OUT\t\t\trender: write to OUT, not standard output\n\t--page\t\t\t\trender: write a page that plays the frames\n\t--svg\t\t\t\trender: write an animated SVG picture\n\t-V,--version\t\t\tPrint the version and exit\n\t-h,--help\t\t\tPrint this help and exit\n"
+    "Usage: x -l cast -- COMMAND [OPTIONS] FILE\n\nRecord a terminal session, replay it, and render it for a web page.\n\nCommands:\n\trec FILE\t\t\tRecord the shell, or a command, to FILE\n\tplay FILE\t\t\tReplay FILE at the pace it was recorded\n\tcat FILE\t\t\tWrite what FILE recorded, with no waits\n\tpipe FILE\t\t\tRecord what is piped in to FILE\n\trender FILE\t\t\tWrite FILE as frames a page plays\n\nOptions:\n\t-c,--command COMMAND\t\trec: run COMMAND, not the shell\n\t--overwrite\t\t\trec, pipe: write over an existing FILE\n\t--size COLSxROWS\t\tpipe: the terminal's size (80x24)\n\t--snapshot COMMAND\t\tpipe: COMMAND prints the starting screen\n\t--cursor COL,ROW\t\tpipe: cursor after --snapshot, from 0\n\t-s,--speed SPEED\t\tplay: SPEED times the pace (default 1)\n\t-i,--idle-time-limit SECONDS\tplay, render: longest wait, in seconds\n\t-o,--output OUT\t\t\trender: write to OUT, not standard output\n\t--page\t\t\t\trender: write a page that plays the frames\n\t--svg\t\t\t\trender: write an animated SVG picture\n\t-V,--version\t\t\tPrint the version and exit\n\t-h,--help\t\t\tPrint this help and exit\n"
 
 ## numbers
 
@@ -162,3 +162,15 @@ elements: the frames, and the player.
 ```
 ---
     2
+
+## pipe
+
+### a size that is none and a cursor that is none are refused, status 2
+
+```x
+(import cast/cli cast-main)
+(list (cast-main (list "pipe" "--size" "big" "a.cast")) (cast-main (list "pipe" "--size" "0x24" "a.cast"))
+      (cast-main (list "pipe" "--cursor" "here" "a.cast")))
+```
+---
+    (2 2 2)

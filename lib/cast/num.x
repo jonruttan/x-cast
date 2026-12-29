@@ -69,4 +69,13 @@
     (def have (str-byte-len digits))
     (if (< have width) (str-append (str-byte-sub "000000" 0 (- width have)) digits) digits)))
 
-(provide cast/num cast-num cast-int cast-decimal cast-pad)
+
+; Two whole numbers with SEP between them, "80x24" or "3,7", as (A . B);
+; nil when TEXT is anything else.
+(def cast-pair
+  (fn (_ sep text)
+    (def at (Str8 index-of sep text))
+    (def a (if (null? at) () (cast-int (str-byte-sub text 0 at))))
+    (def b (if (null? at) () (cast-int (str-byte-sub text (+ at 1) (- (str-byte-len text) (+ at 1))))))
+    (if (if (null? a) #t (null? b)) () (pair a b))))
+(provide cast/num cast-num cast-int cast-decimal cast-pad cast-pair)

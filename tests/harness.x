@@ -132,3 +132,16 @@
     (File unlink path)
     (File unlink to)
     wrote))
+
+; TEXTS written to a pipe, its writing end closed, and the pipe recorded
+; by cast-pipe on a terminal of SIZE with BEGIN first: (STATUS . PATH).
+(import cast/pipe cast-pipe)
+(def spec-pipe
+  (fn (_ texts size begin)
+    (def path (spec-path))
+    (def ends (Sys pipe))
+    (List for-each (fn (_ t) (Sys fd-write (rest ends) t)) texts)
+    (File close (rest ends))
+    (def status (cast-pipe path (first ends) 1504467315 size begin))
+    (File close (first ends))
+    (pair status path)))

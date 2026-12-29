@@ -24,7 +24,7 @@
   str-byte-len str-byte-sub str-append ffi-dlopen ffi-dlsym)
 (import vt/vt vt-make vt-feed! vt-render! vt-out vt-cursor vt-cursor-shown? vt-carry vt-touch! vt-compiled?)
 (import vt/jit vt-jit!)
-(import cast/num cast-int)
+(import cast/num cast-pair)
 (import cast/format cast-read-header cast-read-event)
 (import cast/lines cast-reader cast-line!)
 (import cast/frames cast-frames-resolve! cast-rows)
@@ -54,11 +54,7 @@
 ; "COLSxROWS" as (COLS . ROWS), or nil.
 (def %size
   (fn (_ text)
-    (def x (Str8 index-of "x" text))
-    (def cols (if (null? x) () (cast-int (str-byte-sub text 0 x))))
-    (def rows (if (null? x) () (cast-int (str-byte-sub text (+ x 1) (- (str-byte-len text) (+ x 1))))))
-    (if (if (null? cols) #t (null? rows)) ()
-      (if (if (< 0 cols) (< 0 rows) #f) (pair cols rows) ()))))
+    ((fn (_ s) (if (null? s) () (if (if (< 0 (first s)) (< 0 (rest s)) #f) s ()))) (cast-pair "x" text))))
 
 ; The time of an event at MICROS when the event before was at LAST and
 ; came out at OUT: no further on than IDLE, when IDLE is not nil.

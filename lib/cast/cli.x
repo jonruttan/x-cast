@@ -9,6 +9,7 @@
 ;   x -l cast -- rec [-c COMMAND] [--overwrite] FILE
 ;   x -l cast -- play [-s SPEED] [-i SECONDS] FILE
 ;   x -l cast -- cat FILE
+;   x -l cast -- pipe [--size COLSxROWS] [--snapshot COMMAND] [--cursor COL,ROW] FILE
 ;   x -l cast -- render [-i SECONDS] [-o OUT] [--page | --svg] FILE
 ;
 ; rec takes the terminal raw while the program runs, so every key goes
@@ -16,6 +17,9 @@
 ; to read its own keys.  Neither needs one: with no terminal, rec runs
 ; the program with no input on 80 columns by 24 rows, and play reads no
 ; keys.
+;
+; pipe records what is piped to it, as tmux's pipe-pane pipes a pane
+; (cast/pipe).
 ;
 ; render writes a frame file (cast/frames), which web/cast-player.js
 ; plays in a page; --page writes the page as well, the player and its
@@ -28,10 +32,12 @@
 (import x/sys/opts)
 (import x/repl/term)
 (import x/sys/bundle)
+(import x/sys/proc)
 (import x/core/doors str-byte-len str-byte-sub)
-(import cast/num cast-num cast-decimal)
+(import cast/num cast-num cast-decimal cast-pair)
 (import cast/rec cast-rec)
 (import cast/play cast-play)
+(import cast/pipe cast-pipe cast-snapshot)
 (import cast/render cast-render)
 (import cast/frames cast-frames-sink)
 (import cast/svg cast-svg-sink)
@@ -45,11 +51,15 @@
           (Opts text "\trec FILE\t\t\tRecord the shell, or a command, to FILE")
           (Opts text "\tplay FILE\t\t\tReplay FILE at the pace it was recorded")
           (Opts text "\tcat FILE\t\t\tWrite what FILE recorded, with no waits")
+          (Opts text "\tpipe FILE\t\t\tRecord what is piped in to FILE")
           (Opts text "\trender FILE\t\t\tWrite FILE as frames a page plays")
           (Opts text "")
           (Opts text "Options:")
           (Opts arg "-c" "--command" "COMMAND" "rec: run COMMAND, not the shell")
-          (Opts flag "--overwrite" "rec: write over FILE when it is there")
+          (Opts flag "--overwrite" "rec, pipe: write over an existing FILE")
+          (Opts arg "--size" "COLSxROWS" "pipe: the terminal's size (80x24)")
+          (Opts arg "--snapshot" "COMMAND" "pipe: COMMAND prints the starting screen")
+          (Opts arg "--cursor" "COL,ROW" "pipe: cursor after --snapshot, from 0")
           (Opts arg "-s" "--speed" "SPEED" "play: SPEED times the pace (default 1)")
           (Opts arg "-i" "--idle-time-limit" "SECONDS" "play, render: longest wait, in seconds")
           (Opts arg "-o" "--output" "OUT" "render: write to OUT, not standard output")
@@ -97,6 +107,24 @@
     (if (str? answer) (%fail answer) answer)))
 
 
+
+; What is piped in recorded to PATH: the launcher keeps what it was
+; started with as its input on descriptor 3.  The snapshot command's
+; output, when one is given, is the first event.
+(def %pipe
+  (fn (_ opts path size cursor)
+    (def command (Opts value opts "--snapshot"))
+    (def piped (guard (_ #f) (not (Sys isatty 3))))
+    (def shot
+      (if (if (null? command) #t (not piped)) ""
+        (guard (_ "") (rest (Proc capture (list "/bin/sh" "-c" command))))))
+    (match
+      ((if (File exists? path) (not (Opts on? opts "--overwrite")) #f)
+        (%fail (Str8 append path " is there already: --overwrite writes over it")))
+      ((not piped) (%fail "pipe: nothing is piped in"))
+      (#t
+        ((fn (_ status) (if (null? status) (%fail (Str8 append path ": cannot be recorded to")) status))
+         (guard (_ ()) (cast-pipe path 3 (Sys now) size (cast-snapshot shot cursor))))))))
 ; A file the bundle ships under web/, as text.
 (def %web (fn (_ name) (File read-all (Str8 append (Bundle root "cast") "/web/" name))))
 
@@ -149,6 +177,9 @@
     (def path (if (if (null? words) #t (null? (rest words))) () (first (rest words))))
     (def speed (cast-decimal (Opts value opts "-s" "1") 3))
     (def idle ((fn (_ i) (if (null? i) () (cast-decimal i 6))) (Opts value opts "-i")))
+    (def size ((fn (_ s) (if (null? s) () (if (if (< 0 (first s)) (< 0 (rest s)) #f) s ())))
+               (cast-pair "x" (Opts value opts "--size" "80x24"))))
+    (def cursor ((fn (_ c) (if (null? c) () (cast-pair "," c))) (Opts value opts "--cursor")))
     (match
       ((not (null? (Opts unknown opts)))
         (do (%refuse (Str8 append "no such option: " (Opts unknown opts)))
@@ -156,7 +187,7 @@
             2))
       ((Opts on? opts "-h") (do (%say 1 (Opts usage cast-options)) 0))
       ((Opts on? opts "-V") (do (%say 1 (Str8 append "x-cast " cast-version "\n")) 0))
-      ((null? (List find (fn (_ c) (str=? c command)) (list "rec" "play" "cat" "render")))
+      ((null? (List find (fn (_ c) (str=? c command)) (list "rec" "play" "cat" "pipe" "render")))
         (do (%refuse (if (str=? command "") "no command" (Str8 append "no such command: " command)))
             (%say 2 (Opts usage cast-options))
             2))
@@ -166,8 +197,12 @@
       ((if (null? speed) #t (= speed 0)) (%refuse (Str8 append "no such speed: " (Opts value opts "-s"))))
       ((if (null? (Opts value opts "-i")) #f (null? idle))
         (%refuse (Str8 append "no such time: " (Opts value opts "-i"))))
+      ((null? size) (%refuse (Str8 append "no such size: " (Opts value opts "--size"))))
+      ((if (null? (Opts value opts "--cursor")) #f (null? cursor))
+        (%refuse (Str8 append "no such place: " (Opts value opts "--cursor"))))
       ((str=? command "rec") (%rec opts path))
       ((str=? command "play") (%play path speed idle))
+      ((str=? command "pipe") (%pipe opts path size cursor))
       ((str=? command "render") (%render opts path idle))
       (#t (%play path 0 ())))))
 
