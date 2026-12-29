@@ -9,37 +9,48 @@
 ;   x -l cast -- rec [-c COMMAND] [--overwrite] FILE
 ;   x -l cast -- play [-s SPEED] [-i SECONDS] FILE
 ;   x -l cast -- cat FILE
+;   x -l cast -- render [-i SECONDS] [-o OUT] [--page] FILE
 ;
 ; rec takes the terminal raw while the program runs, so every key goes
 ; to the program, and gives it back as it was.  play takes it raw only
 ; to read its own keys.  Neither needs one: with no terminal, rec runs
 ; the program with no input on 80 columns by 24 rows, and play reads no
 ; keys.
+;
+; render writes a frame file (cast/frames), which web/cast-player.js
+; plays in a page; --page writes the page as well, the player and its
+; stylesheet inside it.
 (module cast/cli)
 
 (import x/sys/posix)
 (import x/sys/file)
 (import x/sys/opts)
 (import x/repl/term)
+(import x/sys/bundle)
+(import x/core/doors str-byte-len str-byte-sub)
 (import cast/num cast-num cast-decimal)
 (import cast/rec cast-rec)
 (import cast/play cast-play)
+(import cast/render cast-render)
 
 (def cast-version "0.1.0")
 
 (def cast-options
   (Opts declare "x -l cast --" "COMMAND [OPTIONS] FILE"
-    "Record a terminal session to an asciicast file, and replay one."
+    "Record a terminal session, replay it, and render it for a web page."
     (list (Opts text "Commands:")
           (Opts text "\trec FILE\t\t\tRecord the shell, or a command, to FILE")
           (Opts text "\tplay FILE\t\t\tReplay FILE at the pace it was recorded")
           (Opts text "\tcat FILE\t\t\tWrite what FILE recorded, with no waits")
+          (Opts text "\trender FILE\t\t\tWrite FILE as frames a page plays")
           (Opts text "")
           (Opts text "Options:")
           (Opts arg "-c" "--command" "COMMAND" "rec: run COMMAND, not the shell")
           (Opts flag "--overwrite" "rec: write over FILE when it is there")
           (Opts arg "-s" "--speed" "SPEED" "play: SPEED times the pace (default 1)")
-          (Opts arg "-i" "--idle-time-limit" "SECONDS" "play: the longest wait, in seconds")
+          (Opts arg "-i" "--idle-time-limit" "SECONDS" "play, render: longest wait, in seconds")
+          (Opts arg "-o" "--output" "OUT" "render: write to OUT, not standard output")
+          (Opts flag "--page" "render: write a page that plays the frames")
           (Opts flag "-V" "--version" "Print the version and exit")
           (Opts flag "-h" "--help" "Print this help and exit"))
     (pair (lit help) #f)))
@@ -81,6 +92,46 @@
     (unless (null? token) (Term restore! 0 token))
     (if (str? answer) (%fail answer) answer)))
 
+
+; A file the bundle ships under web/, as text.
+(def %web (fn (_ name) (File read-all (Str8 append (Bundle root "cast") "/web/" name))))
+
+; What a page that holds a frame file has before it and after it: the
+; stylesheet, and the player.  TITLE is the page's.
+(def %page-before
+  (fn (_ title)
+    (Str8 append "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n"
+      "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>"
+      (Str8 replace "<" "&lt;" (Str8 replace "&" "&amp;" title))
+      "</title>\n<style>\n" (%web "cast-player.css") "</style>\n</head>\n<body class=\"x-cast-page\">\n"
+      "<div class=\"x-cast\"><script type=\"application/json\">\n")))
+(def %page-after
+  (fn (_)
+    (Str8 append "</script></div>\n<script>\n" (%web "cast-player.js") "</script>\n</body>\n</html>\n")))
+
+; PATH after its last "/".
+(def %name
+  (fn (_ path)
+    ((fn (_ at) (if (null? at) path (str-byte-sub path (+ at 1) (- (str-byte-len path) (+ at 1)))))
+     (Str8 last-index-of "/" path))))
+
+; The recording at PATH rendered to -o's file, or to descriptor 1: a
+; frame file, or with --page a page that holds one and plays it.
+(def %render
+  (fn (_ opts path idle)
+    (def to (Opts value opts "-o"))
+    (def page (Opts on? opts "--page"))
+    (def around (guard (_ ()) (if page (pair (%page-before (%name path)) (%page-after)) (pair "" ""))))
+    (def out
+      (match ((null? around) -1) ((null? to) 1)
+             (#t (File open to (list (lit wronly) (lit creat) (lit trunc))))))
+    (def answer
+      (match
+        ((null? around) "the player's files are not with the bundle")
+        ((< out 0) (Str8 append to ": cannot be written"))
+        (#t (guard (_ "the render failed") (cast-render path out idle (first around) (rest around))))))
+    (unless (if (null? to) #t (< out 0)) (File close out))
+    (if (str? answer) (%fail answer) answer)))
 ; ARGS, the command line after the launcher's options: the exit status.
 (def cast-main
   (fn (_ args)
@@ -97,7 +148,7 @@
             2))
       ((Opts on? opts "-h") (do (%say 1 (Opts usage cast-options)) 0))
       ((Opts on? opts "-V") (do (%say 1 (Str8 append "x-cast " cast-version "\n")) 0))
-      ((null? (List find (fn (_ c) (str=? c command)) (list "rec" "play" "cat")))
+      ((null? (List find (fn (_ c) (str=? c command)) (list "rec" "play" "cat" "render")))
         (do (%refuse (if (str=? command "") "no command" (Str8 append "no such command: " command)))
             (%say 2 (Opts usage cast-options))
             2))
@@ -108,6 +159,7 @@
         (%refuse (Str8 append "no such time: " (Opts value opts "-i"))))
       ((str=? command "rec") (%rec opts path))
       ((str=? command "play") (%play path speed idle))
+      ((str=? command "render") (%render opts path idle))
       (#t (%play path 0 ())))))
 
 (provide cast/cli cast-main cast-options cast-version)

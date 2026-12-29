@@ -3,20 +3,22 @@
 Terminal recording and playback written in
 [x-lang](https://github.com/jonruttan/x-lang): a program run on a terminal
 of its own, what it writes kept with its times in an
-[asciicast](https://docs.asciinema.org/manual/asciicast/v2/) file, and that
-file replayed.
+[asciicast](https://docs.asciinema.org/manual/asciicast/v2/) file, that
+file replayed on a terminal, and rendered to frames a web page plays.
 
     x -l cast -- rec [-c COMMAND] [--overwrite] FILE
     x -l cast -- play [-s SPEED] [-i SECONDS] FILE
     x -l cast -- cat FILE
+    x -l cast -- render [-i SECONDS] [-o OUT] [--page] FILE
 
     x -l cast -- rec demo.cast
     x -l cast -- rec -c 'ls -l' listing.cast
     x -l cast -- play -s 2 -i 1.5 demo.cast
+    x -l cast -- render --page -o demo.html demo.cast
 
 ## Install
 
-It needs x-lang at the release `bundle.xon` declares.
+It needs x-lang and x-lib-vt at the releases `bundle.xon` declares.
 
     make install    copies the bundle to <share>/bundles/cast
 
@@ -70,11 +72,83 @@ Both read asciicast version 2 and version 3. A new size in a recording is
 passed over: the terminal is the reader's, so a recording is best replayed
 on one at least as large as the header says.
 
+## Rendering for a page
+
+`render` feeds the recording's output to a screen of
+[x-lib-vt](https://github.com/jonruttan/x-lib-vt), as a terminal would read
+it, and writes the rows that changed after each event as a frame. The
+frame file is what a page needs to show the recording: the page has no
+terminal of its own and reads no escape sequence.
+
+    x -l cast -- render -o demo.frames.json demo.cast
+    x -l cast -- render -i 2 --page -o demo.html demo.cast
+
+`-o` names the file; without it the frames go to standard output. `-i`
+cuts every gap longer than that many seconds. Events less than a sixtieth
+of a second apart are one frame. A new size in the recording is a frame
+of every row at that size.
+
+`--page` writes a whole page instead, with the frames, the player and its
+stylesheet inside it: one file to open or to publish.
+
+### In a page of your own
+
+`web/cast-player.js` and `web/cast-player.css` are the player; `make
+install` copies them with the bundle. A page loads both and gives the
+player a `div`:
+
+    <link rel="stylesheet" href="cast-player.css">
+    <div class="x-cast" data-src="demo.frames.json"></div>
+    <script src="cast-player.js"></script>
+
+    data-src        the frame file
+    data-autoplay   start playing when the page loads
+    data-loop       start again at the end
+    data-speed      the pace: 2 is twice as fast
+    data-poster     the second shown before it is played
+
+The frames can sit in the page instead of in a file, in a `script`
+element of type `application/json` inside the `div`. A page can hold any
+number of recordings.
+
+A click on the screen, the button, or space when the player has the
+focus stops and starts it; the left and right arrows step five seconds;
+the last button changes the speed. A reader who asks for reduced motion
+is not autoplayed to.
+
+The colours are CSS custom properties on `.x-cast`: `--x-cast-fg` and
+`--x-cast-bg` for the terminal's own, and `--x-cast-c0` to `--x-cast-c15`
+for the sixteen named colours, which are xterm's unless a page sets them.
+The font is the element's `font`.
+
+### The frame file
+
+One JSON object, a frame a line:
+
+    {"version": 1, "cols": 80, "rows": 24, "frames": [
+    [500, 4, 0, [[0, [0, "$ ls"]]]],
+    [1250, 3, 1, [[1, [1, "dir"]]]]
+    ], "styles": [[0, null, null], [1, 2, null]], "duration": 1250}
+
+A frame is its time in milliseconds, the cursor's column and row (-1 and
+-1 when it is hidden), and the rows that changed; after a new size, the
+columns and rows follow. A row is its number and its runs, a style's
+number then a text, over and over; cells past the last run are blank.
+Rows and columns count from 0.
+
+A style is its flags, its foreground and its background. The flags are 1
+bold, 2 dim, 4 italics, 8 underscore, 16 blink, 32 reverse, 64 hidden and
+128 strikethrough. A colour is `null` for the terminal's own, 0 to 15 for
+one of the sixteen named, and `"#rrggbb"` for any other: one of the 256
+is written as xterm's colour for it.
+
+The player does not blink, and a character two cells wide is as wide as
+the page's font draws it.
+
 ## Not yet
 
-Frames rendered ahead with x-lib-vt, the page that plays them, an
-animated SVG, recording a pane of x-tmux through `pipe-pane`, recorded
-input, markers, and asciicast version 1.
+An animated SVG of the frames, recording a pane of x-tmux through
+`pipe-pane`, recorded input, markers, and asciicast version 1.
 
 ## Tests
 
@@ -82,7 +156,8 @@ input, markers, and asciicast version 1.
     make check    the suite against tests/contract/known-failures.txt
 
 A recording is made of a real program on a pseudo-terminal, into a
-temporary file the spec reads back.
+temporary file the spec reads back. The suite needs x-lib-vt where the
+bundle kit looks: beside this checkout, or under `X_BUNDLE_DIR`.
 
 ## Licence
 

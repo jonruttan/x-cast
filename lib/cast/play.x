@@ -19,60 +19,17 @@
 (import x/core/doors str-make str->ptr int->ptr ptr->int ptr->str ptr-ref ptr-set! ptr-call
   str-byte-len str-byte-sub str-append ffi-dlopen ffi-dlsym)
 (import cast/format cast-read-header cast-read-event)
+(import cast/lines cast-reader cast-line!)
 
-(def %c-read ()) (def %c-write ()) (def %c-strchr ())
+(def %c-read ()) (def %c-write ())
 (def %resolve!
   (fn (_)
     (def lib (ffi-dlopen () 1))
     (set! %c-read (ffi-dlsym lib "read"))
-    (set! %c-write (ffi-dlsym lib "write"))
-    (set! %c-strchr (ffi-dlsym lib "strchr"))))
+    (set! %c-write (ffi-dlsym lib "write"))))
 
 (def %int (fn (_ r) (if (> r 2147483647) (- r 4294967296) r)))
 (def %write (fn (_ fd text) (ptr-call %c-write fd (str->ptr text) (str-byte-len text))))
-
-; --- lines ------------------------------------------------------------------
-
-; A reader of FD's lines: (FD BLOCK AT), BLOCK the text read and not yet
-; taken, AT the byte the next line starts at.
-(def %reader (fn (_ fd) (list fd "" 0)))
-
-; The byte the next newline of TEXT is at, from byte AT on, or nil.
-(def %newline
-  (fn (_ text at)
-    (def base (ptr->int (str->ptr text)))
-    (def hit (ptr->int (ptr-call %c-strchr (int->ptr (+ base at)) 10)))
-    (if (= hit 0) () (- hit base))))
-
-; The reader R's next line, without its newline, or nil at the end of
-; the file.  A last line with no newline is a line.
-(def %line!
-  (fn (self r)
-    (def text (List ref 1 r))
-    (def at (List ref 2 r))
-    (def nl (%newline text at))
-    (if (null? nl)
-      ((fn (_ more)
-         (match
-           ((not (null? more))
-             (do (%set-first! (rest r) (str-append (str-byte-sub text at (- (str-byte-len text) at)) more))
-                 (%set-first! (rest (rest r)) 0)
-                 (self r)))
-           ((< at (str-byte-len text))
-             (do (%set-first! (rest (rest r)) (str-byte-len text))
-                 (str-byte-sub text at (- (str-byte-len text) at))))
-           (#t ())))
-       (%block (first r)))
-      (do (%set-first! (rest (rest r)) (+ nl 1))
-          (str-byte-sub text at (- nl at))))))
-
-; The next block of FD as text, or nil at its end.
-(def %block
-  (fn (_ fd)
-    (def buf (str-make 65537))
-    (def n (%int (ptr-call %c-read fd (str->ptr buf) 65536)))
-    (if (< n 1) ()
-      (do (ptr-set! (str->ptr buf) n 0 1) (ptr->str (str->ptr buf))))))
 
 ; --- time -------------------------------------------------------------------
 
@@ -128,8 +85,8 @@
   (fn (_ path out speed idle keys)
     (%resolve!)
     (def fd (File open path (lit rdonly)))
-    (def r (if (< fd 0) () (%reader fd)))
-    (def head (if (null? r) () ((fn (_ l) (if (null? l) () (cast-read-header l))) (%line! r))))
+    (def r (if (< fd 0) () (cast-reader fd)))
+    (def head (if (null? r) () ((fn (_ l) (if (null? l) () (cast-read-header l))) (cast-line! r))))
     (def answer
       (match
         ((< fd 0) (str-append path ": cannot be read"))
@@ -138,7 +95,7 @@
           ; AT is the recording's time at the last event, DUE the clock's
           ; time for it, HELD the time stopped.
           ((fn (self at due held)
-             (def line (%line! r))
+             (def line (cast-line! r))
              (collect-ticks! (if (null? line) 1 (+ 1 (str-byte-len line))))
              (def e (if (null? line) () (cast-read-event line)))
              (match

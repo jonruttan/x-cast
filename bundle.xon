@@ -7,4 +7,7 @@
 
 (requires-release "v0.72.0")
 
+; A recording is rendered on the screen emulator library's screen.
+(requires-bundle "vt" "v0.2.0" "jonruttan/x-lib-vt")
+
 (entry run)

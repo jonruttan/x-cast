@@ -9,9 +9,9 @@ BUNDLE_VERSION ?= $(shell git describe --tags --always --dirty 2>/dev/null || ec
 SHARE := $(if $(PREFIX),$(PREFIX)/share/x,$(shell $(X) --share-dir))
 DEST  := $(SHARE)/bundles/cast
 
-# What a consumer needs: the declaration and lib/.  Not the suite, the
-# tooling or CI.
-PAYLOAD := bundle.xon lib
+# What a consumer needs: the declaration, lib/, and the player a page
+# loads.  Not the suite, the tooling or CI.
+PAYLOAD := bundle.xon lib web
 
 .PHONY: install
 install: ## Install into <share>/bundles/cast
