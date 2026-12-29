@@ -1,0 +1,10 @@
+; bundle.xon -- what this bundle is.
+
+(name "cast")
+
+; Helium: each module imports what it uses.
+(dialect he)
+
+(requires-release "v0.72.0")
+
+(entry run)
