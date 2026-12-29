@@ -1,0 +1,33 @@
+# docs/demo.script -- the session docs/demo.svg shows.
+#
+# bash with a plain prompt in an empty directory, and three x-cast
+# commands typed at it.  From the repository's root:
+#
+#     x -l cast -- rec --overwrite --size 60x24 --script docs/demo.script \
+#         -c 'cd "$(mktemp -d)" && BASH_SILENCE_DEPRECATION_WARNING=1 \
+#             PS1="\[\033[1;32m\]$\[\033[0m\] " exec bash --norc' \
+#         docs/demo.cast
+#     x -l cast -- render --svg -o docs/demo.svg docs/demo.cast
+
+until $
+wait 0.5
+type x -l cast -- rec -c cal month.cast
+wait 0.4
+key enter
+until $
+wait 1
+type x -l cast -- play month.cast
+wait 0.4
+key enter
+until $
+wait 1
+type x -l cast -- render --svg -o month.svg month.cast
+wait 0.4
+key enter
+until $
+wait 0.5
+type ls
+wait 0.4
+key enter
+until $
+wait 2

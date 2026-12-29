@@ -43,7 +43,7 @@ line feed.
 (import cast/rec cast-rec)
 (def path (spec-path))
 (def out (File open "/dev/null" (lit wronly)))
-(cast-rec path "/bin/sh" (list "-c" "true") "true" 1504467315 -1 out (pair 80 24))
+(cast-rec path "/bin/sh" (list "-c" "true") "true" 1504467315 -1 out (pair 80 24) ())
 (File close out)
 (def d (Json parse (first (spec-lines path))))
 (File unlink path)
@@ -80,7 +80,7 @@ backspaces, before cat's line or after it.  Those bytes are left out.
 
 ```x
 (import cast/rec cast-rec)
-(null? (cast-rec "/no/such/directory/x.cast" "/bin/sh" (list "-c" "true") () 0 -1 1 (pair 80 24)))
+(null? (cast-rec "/no/such/directory/x.cast" "/bin/sh" (list "-c" "true") () 0 -1 1 (pair 80 24) ()))
 ```
 ---
     #t

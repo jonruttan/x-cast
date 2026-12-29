@@ -9,7 +9,7 @@ to an animated picture.
 
 <p align="center"><img src="docs/demo.svg" alt="A terminal: x-cast records cal, replays the recording, and renders it to a picture" width="720"></p>
 
-    x -l cast -- rec [-c COMMAND] [--overwrite] FILE
+    x -l cast -- rec [-c COMMAND] [--script SCRIPT] [--size COLSxROWS] [--overwrite] FILE
     x -l cast -- play [-s SPEED] [-i SECONDS] FILE
     x -l cast -- cat FILE
     x -l cast -- pipe [--size COLSxROWS] [--snapshot COMMAND] [--cursor COL,ROW] FILE
@@ -37,6 +37,48 @@ with the program's status. A file that is there is left alone unless
 `--overwrite` is given.
 
 With no terminal, the program runs with no input on 80 columns by 24 rows.
+
+### From a script
+
+`--script` gives the keys to a file, so that a recording can be made
+again: `rec` types what the file lists and leaves the terminal's own keys
+alone. What the program writes is still shown as it is recorded.
+
+    x -l cast -- rec --script demo.script --size 60x24 -c bash demo.cast
+
+A script is text, a line a step:
+
+    type TEXT       TEXT, a character at a time
+    key NAME ...    enter tab escape space backspace up down left right,
+                    and ctrl-a to ctrl-z
+    wait SECONDS    nothing, for that long
+    until TEXT      nothing, until the program has written TEXT since
+                    the last key
+    pace SECONDS    the wait after each key from here on (0.05 at first)
+    limit SECONDS   the longest an until waits from here on (30 at first)
+
+A line that is blank or begins with `#` is no step.
+
+    until $
+    type ls -l
+    key enter
+    until $
+    wait 2
+
+`until` is what keeps a script from typing ahead of a program that takes
+a while: it waits for the prompt, however long the command before it
+took. An `until` that is not answered within its limit ends the
+recording, and `rec` says which line it was and exits with status 1; so
+does a script that cannot be read or has a line that is no step, before
+anything is recorded.
+
+When the script ends, the recording does: the program's terminal is
+taken away, `rec` exits with status 0, and the file has no exit event. A
+program that ends first, a shell the script types `exit` to, ends the
+recording as it does without a script.
+
+`--size` is the size of the terminal recorded on; without it, the size
+of the terminal `rec` is started on.
 
 ## The file
 
@@ -182,8 +224,8 @@ than a frame file does, and a long recording makes a large picture: it
 suits a short one.
 
 The picture at the top of this page is `docs/demo.svg`, rendered from
-`docs/demo.cast`; `docs/demo.sh` is the session it records, and says how
-both are made.
+`docs/demo.cast`; `docs/demo.script` is the script that recording was
+made from, and says how both are made.
 
 ### The frame file
 
