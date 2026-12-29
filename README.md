@@ -7,6 +7,8 @@ of its own, what it writes kept with its times in an
 file replayed on a terminal, and rendered to frames a web page plays or
 to an animated picture.
 
+<p align="center"><img src="docs/demo.svg" alt="A terminal: x-cast records cal, replays the recording, and renders it to a picture" width="720"></p>
+
     x -l cast -- rec [-c COMMAND] [--overwrite] FILE
     x -l cast -- play [-s SPEED] [-i SECONDS] FILE
     x -l cast -- cat FILE
@@ -178,6 +180,10 @@ adds are not drawn. It does not blink. Its colours are xterm's, written
 into it. It is built whole before it is written, so it takes more memory
 than a frame file does, and a long recording makes a large picture: it
 suits a short one.
+
+The picture at the top of this page is `docs/demo.svg`, rendered from
+`docs/demo.cast`; `docs/demo.sh` is the session it records, and says how
+both are made.
 
 ### The frame file
 
