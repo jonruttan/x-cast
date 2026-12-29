@@ -102,3 +102,18 @@
     (def path (spec-path))
     (File write-all path text)
     path))
+
+; The recording TEXT rendered by cast-render with IDLE: (ANSWER . FILE),
+; FILE the frame file's text.
+(import cast/render cast-render)
+(def spec-render
+  (fn (_ text idle)
+    (def path (spec-file text))
+    (def to (spec-path))
+    (def out (File open to (list (lit wronly) (lit creat) (lit trunc))))
+    (def answer (cast-render path out idle "" ""))
+    (File close out)
+    (def wrote (File read-all to))
+    (File unlink path)
+    (File unlink to)
+    (pair answer wrote)))
