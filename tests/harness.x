@@ -77,9 +77,22 @@
   (fn (_ program args in size)
     (def path (spec-path))
     (def out (File open "/dev/null" (lit wronly)))
-    (def status (cast-rec path program args () 1504467315 in out size))
+    (def answer (cast-rec path program args () 1504467315 in out size ()))
     (File close out)
-    (pair status path)))
+    (pair (if (null? answer) () (first answer)) path)))
+
+; PROGRAM run with ARGS under cast-rec on 80 columns by 24 rows, its
+; keys typed by the script TEXT: ((STATUS . LATE) . PATH).
+(import cast/script cast-script cast-script-begin)
+(def spec-rec-script
+  (fn (_ program args text)
+    (def path (spec-path))
+    (def out (File open "/dev/null" (lit wronly)))
+    (def answer
+      (cast-rec path program args () 1504467315 -1 out (pair 80 24)
+        (cast-script-begin (rest (cast-script text)))))
+    (File close out)
+    (pair answer path)))
 
 ; The recording TEXT replayed by cast-play with SPEED and IDLE and no
 ; keys: (ANSWER . BYTES), BYTES what it wrote.

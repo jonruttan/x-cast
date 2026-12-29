@@ -6,7 +6,7 @@
 ; @copyright 2026 Jon Ruttan
 ; @license MIT No Attribution (MIT-0)
 ;
-;   x -l cast -- rec [-c COMMAND] [--overwrite] FILE
+;   x -l cast -- rec [-c COMMAND] [--script SCRIPT] [--size COLSxROWS] [--overwrite] FILE
 ;   x -l cast -- play [-s SPEED] [-i SECONDS] FILE
 ;   x -l cast -- cat FILE
 ;   x -l cast -- pipe [--size COLSxROWS] [--snapshot COMMAND] [--cursor COL,ROW] FILE
@@ -17,6 +17,9 @@
 ; to read its own keys.  Neither needs one: with no terminal, rec runs
 ; the program with no input on 80 columns by 24 rows, and play reads no
 ; keys.
+;
+; rec --script takes its keys from a file of steps (cast/script) and
+; leaves the terminal's alone; --size is then the size recorded at.
 ;
 ; pipe records what is piped to it, as tmux's pipe-pane pipes a pane
 ; (cast/pipe).
@@ -36,6 +39,7 @@
 (import x/core/doors str-byte-len str-byte-sub)
 (import cast/num cast-num cast-decimal cast-pair)
 (import cast/rec cast-rec)
+(import cast/script cast-script cast-script-begin)
 (import cast/play cast-play)
 (import cast/pipe cast-pipe cast-snapshot)
 (import cast/render cast-render)
@@ -56,8 +60,9 @@
           (Opts text "")
           (Opts text "Options:")
           (Opts arg "-c" "--command" "COMMAND" "rec: run COMMAND, not the shell")
+          (Opts arg "--script" "SCRIPT" "rec: type the keys SCRIPT lists")
           (Opts flag "--overwrite" "rec, pipe: write over an existing FILE")
-          (Opts arg "--size" "COLSxROWS" "pipe: the terminal's size (80x24)")
+          (Opts arg "--size" "COLSxROWS" "rec --script, pipe: the terminal's size")
           (Opts arg "--snapshot" "COMMAND" "pipe: COMMAND prints the starting screen")
           (Opts arg "--cursor" "COL,ROW" "pipe: cursor after --snapshot, from 0")
           (Opts arg "-s" "--speed" "SPEED" "play: SPEED times the pace (default 1)")
@@ -81,22 +86,51 @@
     (guard (_ ()) (when (Sys isatty 3) (do (Sys dup2 3 0) (Sys close 3))))
     (if (Term tty? 0) (Sys isatty 1) #f)))
 
+; The script at PATH read: (() . STATE) to record with, or (MESSAGE)
+; when it cannot be read or a line of it is no step.
+(def %script
+  (fn (_ path)
+    (def text (guard (_ ()) (File read-all path)))
+    (def read (if (null? text) () (cast-script text)))
+    (match
+      ((null? text) (pair (Str8 append path ": cannot be read") ()))
+      ((not (null? (first read)))
+        (pair (Str8 append path ": line " (cast-num (first read)) ": not a step") ()))
+      (#t (pair () (cast-script-begin (rest read)))))))
+
+; The program recorded to PATH.  With a script the keys are the
+; script's and the terminal's are left alone; SIZE is the size asked
+; for, or nil for the terminal's.
 (def %rec
-  (fn (_ opts path)
+  (fn (_ opts path size)
     (def command (Opts value opts "-c"))
     (def shell ((fn (_ s) (if (null? s) "/bin/sh" s)) (Sys getenv "SHELL")))
-    (if (if (File exists? path) (not (Opts on? opts "--overwrite")) #f)
-      (%fail (Str8 append path " is there already: --overwrite writes over it"))
-      (do (def tty (%terminal!))
-          (def token (if tty (Term raw! 0) ()))
-          (def status
-            (guard (_ ())
-              (cast-rec path (if (null? command) shell "/bin/sh")
-                (if (null? command) () (list "-c" command))
-                command (Sys now) (if tty 0 -1) 1
-                (if tty (Term window 0) (pair 80 24)))))
-          (unless (null? token) (Term restore! 0 token))
-          (if (null? status) (%fail (Str8 append path ": cannot be recorded to")) status)))))
+    (def script ((fn (_ s) (if (null? s) (pair () ()) (%script s))) (Opts value opts "--script")))
+    (def scripted (not (null? (rest script))))
+    (match
+      ((if (File exists? path) (not (Opts on? opts "--overwrite")) #f)
+        (%fail (Str8 append path " is there already: --overwrite writes over it")))
+      ((not (null? (first script))) (%fail (first script)))
+      (#t
+        (do (def tty (%terminal!))
+            (def token (if (if tty (not scripted) #f) (Term raw! 0) ()))
+            (def answer
+              (guard (_ ())
+                (cast-rec path (if (null? command) shell "/bin/sh")
+                  (if (null? command) () (list "-c" command))
+                  command (Sys now) (if (if tty (not scripted) #f) 0 -1) 1
+                  (match
+                    ((if scripted (not (null? size)) #f) size)
+                    (tty (Term window 0))
+                    (#t (pair 80 24)))
+                  (rest script))))
+            (unless (null? token) (Term restore! 0 token))
+            (match
+              ((null? answer) (%fail (Str8 append path ": cannot be recorded to")))
+              ((not (null? (rest answer)))
+                (%fail (Str8 append (Opts value opts "--script") ": line " (cast-num (rest answer))
+                         ": what it waits for was not written")))
+              (#t (first answer))))))))
 
 (def %play
   (fn (_ path speed idle)
@@ -200,7 +234,7 @@
       ((null? size) (%refuse (Str8 append "no such size: " (Opts value opts "--size"))))
       ((if (null? (Opts value opts "--cursor")) #f (null? cursor))
         (%refuse (Str8 append "no such place: " (Opts value opts "--cursor"))))
-      ((str=? command "rec") (%rec opts path))
+      ((str=? command "rec") (%rec opts path (if (null? (Opts value opts "--size")) () size)))
       ((str=? command "play") (%play path speed idle))
       ((str=? command "pipe") (%pipe opts path size cursor))
       ((str=? command "render") (%render opts path idle))
