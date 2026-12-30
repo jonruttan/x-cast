@@ -14,10 +14,12 @@ to an animated picture.
     x -l cast -- cat FILE
     x -l cast -- pipe [--size COLSxROWS] [--snapshot COMMAND] [--cursor COL,ROW] FILE
     x -l cast -- render [-i SECONDS] [-o OUT] [--page | --svg] FILE
+    x -l cast -- edit [--from SECONDS] [--to SECONDS] [-s SPEED] [-i SECONDS] [-o OUT] FILE
 
     x -l cast -- rec demo.cast
     x -l cast -- rec -c 'ls -l' listing.cast
     x -l cast -- play -s 2 -i 1.5 demo.cast
+    x -l cast -- edit --from 3 -i 1 -o short.cast demo.cast
     x -l cast -- render --page -o demo.html demo.cast
     x -l cast -- render --svg -o demo.svg demo.cast
 
@@ -152,6 +154,33 @@ ends it.
 Both read asciicast version 2 and version 3. A new size in a recording is
 passed over: the terminal is the reader's, so a recording is best replayed
 on one at least as large as the header says.
+
+## Editing
+
+`edit` writes a recording again with other times: what `-s` and `-i` do
+to a replay, kept in a file, and the start and the end cut.
+
+    x -l cast -- edit -i 1 -o short.cast demo.cast
+    x -l cast -- edit --from 3 --to 20 -s 1.5 -o part.cast demo.cast
+
+    --from SECONDS   begin at that second of the recording
+    --to SECONDS     end at that second of the recording
+    -i SECONDS       a wait longer than that many seconds is that many
+    -s SPEED         every wait divided by SPEED
+    -o OUT           the file written; without it, standard output
+
+`--from` and `--to` are in the recording's own time, whatever `-i` and
+`-s` are; a wait is capped before it is divided.
+
+A cut start is not thrown away, for the screen at the cut is the work of
+what was written before it. Its output and its new sizes are kept, all
+at time 0, so the copy begins with the screen as it was; its markers and
+recorded input are left out. Events past a cut end are left out, the
+exit status among them.
+
+Only the times are written anew. The header and each event's text are
+the file's own bytes, and a version 3 recording stays version 3. A
+recording is not written over itself: `-o` names another file.
 
 ## Rendering for a page
 
