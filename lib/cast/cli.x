@@ -10,7 +10,7 @@
 ;   x -l cast -- play [-s SPEED] [-i SECONDS] FILE
 ;   x -l cast -- cat FILE
 ;   x -l cast -- pipe [--size COLSxROWS] [--snapshot LINE] [--cursor COL,ROW] FILE
-;   x -l cast -- render [-i SECONDS] [-o OUT] [--page | --svg] FILE
+;   x -l cast -- render [-i SECONDS] [-o OUT] [--page | --svg | --gif] FILE
 ;   x -l cast -- edit [--from SECONDS] [--to SECONDS] [-s SPEED] [-i SECONDS] [-o OUT] FILE
 ;
 ; rec takes the terminal raw while the program runs, so every key goes
@@ -33,7 +33,8 @@
 ; render writes a frame file (cast/frames), which web/cast-player.js
 ; plays in a page; --page writes the page as well, the player and its
 ; stylesheet inside it; --svg writes an animated picture instead, which
-; plays where no script runs (cast/svg).
+; plays where no script runs (cast/svg); --gif writes an animated GIF,
+; its text drawn here (cast/gif), which is loaded when first asked for.
 ;
 ; edit writes the recording again with other times (cast/edit): its
 ; start and end cut, its waits capped, its pace changed.
@@ -83,6 +84,7 @@
           (Opts arg "--to" "SECONDS" "edit: end at SECONDS of the recording")
           (Opts flag "--page" "render: write a page that plays the frames")
           (Opts flag "--svg" "render: write an animated SVG picture")
+          (Opts flag "--gif" "render: write an animated GIF")
           (Opts flag "-V" "--version" "Print the version and exit")
           (Opts flag "-h" "--help" "Print this help and exit"))
     (pair (lit help) #f)))
@@ -199,9 +201,16 @@
     ((fn (_ at) (if (null? at) path (str-byte-sub path (+ at 1) (- (str-byte-len path) (+ at 1)))))
      (Str8 last-index-of "/" path))))
 
+; A GIF's sink.  The module draws text, with the graphics library: it
+; is loaded here, by the first render that asks for a GIF.
+(def %gif-sink
+  (fn (_)
+    (import cast/gif cast-gif-sink)
+    (cast-gif-sink)))
+
 ; The recording at PATH rendered to -o's file, or to descriptor 1: a
-; frame file, with --page a page that holds one and plays it, or with
-; --svg an animated picture.
+; frame file, with --page a page that holds one and plays it, with
+; --svg an animated picture, or with --gif an animated GIF.
 (def %render
   (fn (_ opts path idle)
     (def to (Opts value opts "-o"))
@@ -217,7 +226,10 @@
         (#t
           (guard (_ "the render failed")
             (cast-render path out idle
-              (if (Opts on? opts "--svg") (cast-svg-sink) (cast-frames-sink (first around) (rest around))))))))
+              (match
+                ((Opts on? opts "--svg") (cast-svg-sink))
+                ((Opts on? opts "--gif") (%gif-sink))
+                (#t (cast-frames-sink (first around) (rest around)))))))))
     (unless (if (null? to) #t (< out 0)) (File close out))
     (if (str? answer) (%fail answer) answer)))
 
@@ -265,7 +277,8 @@
         (do (%refuse (if (str=? command "") "no command" (Str8 append "no such command: " command)))
             (%say 2 (Opts usage cast-options))
             2))
-      ((if (Opts on? opts "--page") (Opts on? opts "--svg") #f) (%refuse "--page or --svg, not both"))
+      ((< 1 (List length (List filter (fn (_ f) (Opts on? opts f)) (list "--page" "--svg" "--gif"))))
+        (%refuse "one of --page, --svg and --gif"))
       ((null? path) (%refuse (Str8 append command ": no file")))
       ((not (null? (rest (rest words)))) (%refuse (Str8 append command ": one file")))
       ((if (null? speed) #t (= speed 0)) (%refuse (Str8 append "no such speed: " (Opts value opts "-s"))))

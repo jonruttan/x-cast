@@ -4,8 +4,8 @@ Terminal recording and playback written in
 [x-lang](https://github.com/jonruttan/x-lang): a program run on a terminal
 of its own, what it writes kept with its times in an
 [asciicast](https://docs.asciinema.org/manual/asciicast/v2/) file, that
-file replayed on a terminal, and rendered to frames a web page plays or
-to an animated picture.
+file replayed on a terminal, and rendered to frames a web page plays, to
+an animated picture or to a GIF.
 
 <p align="center"><img src="docs/demo.svg" alt="A terminal: x-cast records cal, replays the recording, and renders it to a picture" width="720"></p>
 
@@ -13,7 +13,7 @@ to an animated picture.
     x -l cast -- play [-s SPEED] [-i SECONDS] FILE
     x -l cast -- cat FILE
     x -l cast -- pipe [--size COLSxROWS] [--snapshot LINE] [--cursor COL,ROW] FILE
-    x -l cast -- render [-i SECONDS] [-o OUT] [--page | --svg] FILE
+    x -l cast -- render [-i SECONDS] [-o OUT] [--page | --svg | --gif] FILE
     x -l cast -- edit [--from SECONDS] [--to SECONDS] [-s SPEED] [-i SECONDS] [-o OUT] FILE
 
     x -l cast -- rec demo.cast
@@ -22,10 +22,12 @@ to an animated picture.
     x -l cast -- edit --from 3 -i 1 -o short.cast demo.cast
     x -l cast -- render --page -o demo.html demo.cast
     x -l cast -- render --svg -o demo.svg demo.cast
+    x -l cast -- render --gif -o demo.gif demo.cast
 
 ## Install
 
-It needs x-lang and x-lib-vt at the releases `bundle.xon` declares.
+It needs x-lang, x-lib-vt and x-lib-gfx at the releases `bundle.xon`
+declares.
 
     make install    copies the bundle to <share>/bundles/cast
 
@@ -299,6 +301,32 @@ The picture at the top of this page is `docs/demo.svg`, rendered from
 `docs/demo.cast`; `docs/demo.script` is the script that recording was
 made from, and says how both are made.
 
+### An animated GIF
+
+`--gif` writes a GIF, for a place that shows neither a script nor an
+SVG's animation: a chat message, a slide, a mail.
+
+    x -l cast -- render -i 2 --gif -o demo.gif demo.cast
+
+The text is drawn here, in Roboto Mono, the face
+[x-lib-gfx](https://github.com/jonruttan/x-lib-gfx) ships, at 15 pixels
+an em with its edges anti-aliased: a cell is 9 pixels by 18, and the
+picture is the screen with a cell's width around it. Each frame holds
+only the cells that changed, on top of the frame before. It loops for
+ever, holding its last frame for two seconds.
+
+The colours are xterm's. A GIF has 256: each pair of a text colour and
+a background takes up to four, and a colour met after the 256th is drawn
+as the nearest of them. A GIF's delays are hundredths of a second, and
+browsers show one under two hundredths as ten, so changes closer than
+that are one frame.
+
+One face is drawn: bold and italic text look as plain text does, and a
+character Roboto Mono has not is its missing-glyph box. It does not
+blink, and it keeps the size the recording began at. Writing it is slow
+where much of the screen changes at once: x-lang's GIF encoder is plain
+x-lang.
+
 ### The frame file
 
 One JSON object, a frame a line:
@@ -333,8 +361,9 @@ Recorded input, markers, and asciicast version 1.
     make check    the suite against tests/contract/known-failures.txt
 
 A recording is made of a real program on a pseudo-terminal, into a
-temporary file the spec reads back. The suite needs x-lib-vt where the
-bundle kit looks: beside this checkout, or under `X_BUNDLE_DIR`.
+temporary file the spec reads back. The suite needs x-lib-vt and
+x-lib-gfx where the bundle kit looks: beside this checkout, or under
+`X_BUNDLE_DIR`.
 
 ## Licence
 

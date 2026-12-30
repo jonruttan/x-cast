@@ -14,7 +14,7 @@ before a file is touched.
 (Opts usage cast-options)
 ```
 ---
-    "Usage: x -l cast -- COMMAND [OPTIONS] FILE\n\nRecord a terminal session, replay it, and render it for a web page.\n\nCommands:\n\trec FILE\t\t\tRecord the shell, or a command, to FILE\n\tplay FILE\t\t\tReplay FILE at the pace it was recorded\n\tcat FILE\t\t\tWrite what FILE recorded, with no waits\n\tpipe FILE\t\t\tRecord what is piped in to FILE\n\trender FILE\t\t\tWrite FILE as frames a page plays\n\tedit FILE\t\t\tWrite FILE again with other times\n\nOptions:\n\t-c,--command LINE\t\trec: run LINE with sh -c, not the shell\n\t--script SCRIPT\t\t\trec: type the keys SCRIPT lists\n\t--overwrite\t\t\trec, pipe: write over an existing FILE\n\t--size COLSxROWS\t\trec --script, pipe: the terminal's size\n\t--snapshot LINE\t\t\tpipe: sh -c LINE prints the starting screen\n\t--cursor COL,ROW\t\tpipe: cursor after --snapshot, from 0\n\t-s,--speed SPEED\t\tplay, edit: SPEED times the pace (default 1)\n\t-i,--idle-time-limit SECONDS\tplay, render, edit: longest wait, in seconds\n\t-o,--output OUT\t\t\trender, edit: write to OUT, not standard output\n\t--from SECONDS\t\t\tedit: begin at SECONDS of the recording\n\t--to SECONDS\t\t\tedit: end at SECONDS of the recording\n\t--page\t\t\t\trender: write a page that plays the frames\n\t--svg\t\t\t\trender: write an animated SVG picture\n\t-V,--version\t\t\tPrint the version and exit\n\t-h,--help\t\t\tPrint this help and exit\n"
+    "Usage: x -l cast -- COMMAND [OPTIONS] FILE\n\nRecord a terminal session, replay it, and render it for a web page.\n\nCommands:\n\trec FILE\t\t\tRecord the shell, or a command, to FILE\n\tplay FILE\t\t\tReplay FILE at the pace it was recorded\n\tcat FILE\t\t\tWrite what FILE recorded, with no waits\n\tpipe FILE\t\t\tRecord what is piped in to FILE\n\trender FILE\t\t\tWrite FILE as frames a page plays\n\tedit FILE\t\t\tWrite FILE again with other times\n\nOptions:\n\t-c,--command LINE\t\trec: run LINE with sh -c, not the shell\n\t--script SCRIPT\t\t\trec: type the keys SCRIPT lists\n\t--overwrite\t\t\trec, pipe: write over an existing FILE\n\t--size COLSxROWS\t\trec --script, pipe: the terminal's size\n\t--snapshot LINE\t\t\tpipe: sh -c LINE prints the starting screen\n\t--cursor COL,ROW\t\tpipe: cursor after --snapshot, from 0\n\t-s,--speed SPEED\t\tplay, edit: SPEED times the pace (default 1)\n\t-i,--idle-time-limit SECONDS\tplay, render, edit: longest wait, in seconds\n\t-o,--output OUT\t\t\trender, edit: write to OUT, not standard output\n\t--from SECONDS\t\t\tedit: begin at SECONDS of the recording\n\t--to SECONDS\t\t\tedit: end at SECONDS of the recording\n\t--page\t\t\t\trender: write a page that plays the frames\n\t--svg\t\t\t\trender: write an animated SVG picture\n\t--gif\t\t\t\trender: write an animated GIF\n\t-V,--version\t\t\tPrint the version and exit\n\t-h,--help\t\t\tPrint this help and exit\n"
 
 ## numbers
 
@@ -154,14 +154,36 @@ elements: the frames, and the player.
 ---
     (0 0 #t)
 
-### --page and --svg together are refused, status 2
+### render --gif writes a GIF of the screen with a cell around it, status 0
+
+A cell is 9 by 18: 20 columns and one each side are 198 across, 4 rows
+and half a row above and below are 90 down.
 
 ```x
 (import cast/cli cast-main)
-(cast-main (list "render" "--page" "--svg" "a.cast"))
+(import x/codec/bytes)
+(import x/codec/gif)
+(def path (spec-file "{\"version\": 2, \"width\": 20, \"height\": 4}\n[0.5, \"o\", \"hi\"]\n"))
+(def to (spec-path))
+(def status (cast-main (list "render" "--gif" "-o" to path)))
+(def bytes (Bytes of-file to))
+(def size (Gif size (first bytes) (List ref 1 bytes) (List ref 2 bytes)))
+(File unlink path)
+(File unlink to)
+(list status size)
 ```
 ---
-    2
+    (0 (198 90))
+
+### two of --page, --svg and --gif together are refused, status 2
+
+```x
+(import cast/cli cast-main)
+(list (cast-main (list "render" "--page" "--svg" "a.cast"))
+      (cast-main (list "render" "--svg" "--gif" "a.cast")))
+```
+---
+    (2 2)
 
 ## pipe
 

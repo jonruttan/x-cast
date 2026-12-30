@@ -8,10 +8,11 @@
 ;
 ; The recording's output is fed to a screen of x-lib-vt, as a terminal
 ; would read it, and after each event the rows that changed are given
-; to a sink, which writes them: a frame file's (cast/frames) or an
-; animated picture's (cast/svg).  Events less than a display's refresh
-; apart are one frame: no display shows the screen between them.  A new size
-; makes a screen of that size with the old one's cells, drawn whole.
+; to a sink, which writes them: a frame file's (cast/frames), an
+; animated picture's (cast/svg) or a GIF's (cast/gif).  Events less
+; than a display's refresh apart are one frame: no display shows the
+; screen between them.  A new size makes a screen of that size with the
+; old one's cells, drawn whole.
 ;
 ; The compiled engine is used where the host has it; x-lib-vt keeps the
 ; reference engine otherwise.
@@ -41,7 +42,12 @@
     (set! %c-memcpy (ffi-dlsym lib "memcpy"))
     (cast-frames-resolve!)))
 
-(def %write (fn (_ fd text) (ptr-call %c-write fd (str->ptr text) (str-byte-len text))))
+; What a sink answered written to FD: text, or a region (BUF START
+; LENGTH) of bytes.
+(def %write
+  (fn (_ fd out)
+    (if (str? out) (ptr-call %c-write fd (str->ptr out) (str-byte-len out))
+      (ptr-call %c-write fd (int->ptr (+ (ptr->int (str->ptr (first out))) (List ref 1 out))) (List ref 2 out)))))
 
 ; What the screen H's render writes for the rows changed since the last.
 (def %drawn
