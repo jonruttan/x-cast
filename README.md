@@ -9,10 +9,10 @@ to an animated picture.
 
 <p align="center"><img src="docs/demo.svg" alt="A terminal: x-cast records cal, replays the recording, and renders it to a picture" width="720"></p>
 
-    x -l cast -- rec [-c COMMAND] [--script SCRIPT] [--size COLSxROWS] [--overwrite] FILE
+    x -l cast -- rec [-c LINE] [--script SCRIPT] [--size COLSxROWS] [--overwrite] FILE
     x -l cast -- play [-s SPEED] [-i SECONDS] FILE
     x -l cast -- cat FILE
-    x -l cast -- pipe [--size COLSxROWS] [--snapshot COMMAND] [--cursor COL,ROW] FILE
+    x -l cast -- pipe [--size COLSxROWS] [--snapshot LINE] [--cursor COL,ROW] FILE
     x -l cast -- render [-i SECONDS] [-o OUT] [--page | --svg] FILE
     x -l cast -- edit [--from SECONDS] [--to SECONDS] [-s SPEED] [-i SECONDS] [-o OUT] FILE
 
@@ -37,6 +37,11 @@ to the program and everything the program writes is shown, as if `rec`
 were not there. The recording ends when the program does, and `rec` exits
 with the program's status. A file that is there is left alone unless
 `--overwrite` is given.
+
+On a terminal `rec` says that the recording has begun, and, for a shell,
+that leaving the shell ends it; then that it has ended. The recorded
+shell's prompt is the same prompt again, so nothing else shows that a
+recording is running. Neither line is recorded.
 
 With no terminal, the program runs with no input on 80 columns by 24 rows.
 
@@ -115,12 +120,12 @@ sends its terminal is piped to `pipe`, and each read is an event with the
 time it came. The recording ends when the pipe does. There is no exit
 event, since no program was run, and no new size is seen.
 
-    x -l cast -- pipe [--size COLSxROWS] [--snapshot COMMAND] [--cursor COL,ROW] FILE
+    x -l cast -- pipe [--size COLSxROWS] [--snapshot LINE] [--cursor COL,ROW] FILE
 
 `--size` is the terminal's size, 80x24 when it is not given: a pipe does
 not say. A pipe carries what is written from now on, to a screen that is
 not blank, so a recording can begin with a snapshot: `--snapshot` runs
-COMMAND with `sh -c`, and its output, the screen's rows as text, is the
+LINE with `sh -c`, and its output, the screen's rows as text, is the
 first event, drawn from the top of a cleared screen. `--cursor` is where
 the cursor is put after it, column then row from 0; without it the
 cursor is left after the last row that is not blank.

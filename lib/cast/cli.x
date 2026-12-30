@@ -6,10 +6,10 @@
 ; @copyright 2026 Jon Ruttan
 ; @license MIT No Attribution (MIT-0)
 ;
-;   x -l cast -- rec [-c COMMAND] [--script SCRIPT] [--size COLSxROWS] [--overwrite] FILE
+;   x -l cast -- rec [-c LINE] [--script SCRIPT] [--size COLSxROWS] [--overwrite] FILE
 ;   x -l cast -- play [-s SPEED] [-i SECONDS] FILE
 ;   x -l cast -- cat FILE
-;   x -l cast -- pipe [--size COLSxROWS] [--snapshot COMMAND] [--cursor COL,ROW] FILE
+;   x -l cast -- pipe [--size COLSxROWS] [--snapshot LINE] [--cursor COL,ROW] FILE
 ;   x -l cast -- render [-i SECONDS] [-o OUT] [--page | --svg] FILE
 ;   x -l cast -- edit [--from SECONDS] [--to SECONDS] [-s SPEED] [-i SECONDS] [-o OUT] FILE
 ;
@@ -21,6 +21,11 @@
 ;
 ; rec --script takes its keys from a file of steps (cast/script) and
 ; leaves the terminal's alone; --size is then the size recorded at.
+;
+; On a terminal rec says that it has begun and how it is ended, and that
+; it has ended: the recorded shell's prompt is the one before it over
+; again, and shows neither.  Both lines go to the terminal alone and are
+; no part of the recording.
 ;
 ; pipe records what is piped to it, as tmux's pipe-pane pipes a pane
 ; (cast/pipe).
@@ -65,11 +70,11 @@
           (Opts text "\tedit FILE\t\t\tWrite FILE again with other times")
           (Opts text "")
           (Opts text "Options:")
-          (Opts arg "-c" "--command" "COMMAND" "rec: run COMMAND, not the shell")
+          (Opts arg "-c" "--command" "LINE" "rec: run LINE with sh -c, not the shell")
           (Opts arg "--script" "SCRIPT" "rec: type the keys SCRIPT lists")
           (Opts flag "--overwrite" "rec, pipe: write over an existing FILE")
           (Opts arg "--size" "COLSxROWS" "rec --script, pipe: the terminal's size")
-          (Opts arg "--snapshot" "COMMAND" "pipe: COMMAND prints the starting screen")
+          (Opts arg "--snapshot" "LINE" "pipe: sh -c LINE prints the starting screen")
           (Opts arg "--cursor" "COL,ROW" "pipe: cursor after --snapshot, from 0")
           (Opts arg "-s" "--speed" "SPEED" "play, edit: SPEED times the pace (default 1)")
           (Opts arg "-i" "--idle-time-limit" "SECONDS" "play, render, edit: longest wait, in seconds")
@@ -121,6 +126,10 @@
       ((not (null? (first script))) (%fail (first script)))
       (#t
         (do (def tty (%terminal!))
+            (def told (if tty (not scripted) #f))
+            (when told
+              (%say 2 (Str8 append "x-cast: recording to " path
+                        (if (null? command) ": exit the shell to end it\r\n" "\r\n"))))
             (def token (if (if tty (not scripted) #f) (Term raw! 0) ()))
             (def answer
               (guard (_ ())
@@ -133,6 +142,7 @@
                     (#t (pair 80 24)))
                   (rest script))))
             (unless (null? token) (Term restore! 0 token))
+            (when told (%say 2 (Str8 append "x-cast: recording ended: " path "\r\n")))
             (match
               ((null? answer) (%fail (Str8 append path ": cannot be recorded to")))
               ((not (null? (rest answer)))
