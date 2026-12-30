@@ -202,6 +202,44 @@ The colours are CSS custom properties on `.x-cast`: `--x-cast-fg` and
 for the sixteen named colours, which are xterm's unless a page sets them.
 The font is the element's `font`.
 
+### On a site or a blog
+
+A site made of files, GitHub Pages say, serves a recording as three
+files: the two of the player, once for the site, and a frame file for
+each recording.
+
+    assets/cast-player.css
+    assets/cast-player.js
+    casts/demo.frames.json
+
+A post written in Markdown takes the same three lines as they are, for
+Markdown passes HTML through:
+
+    <link rel="stylesheet" href="/assets/cast-player.css">
+    <div class="x-cast" data-src="/casts/demo.frames.json" data-poster="3"></div>
+    <script src="/assets/cast-player.js"></script>
+
+A post with several recordings loads the stylesheet and the script once,
+the script after the last `div`. `data-src` is read as a link in the page
+is: a name without a leading `/` is beside the page, and on a project's
+site, whose address ends in the repository's name, a leading `/` is the
+host's root and not the project's.
+
+The frame file is fetched, so the page is one a server sent: a page
+opened from a disk fetches nothing, and there the frames sit in the page,
+or `--page` writes the whole of it. A frame file on another host is read
+only when that host allows it, with an `Access-Control-Allow-Origin`
+header; GitHub Pages sends one. A file that cannot be fetched leaves its
+name and the reason where the player would be.
+
+A screen wider than the column it sits in is drawn in smaller type, to
+the column's width. Every rule of the stylesheet is under `.x-cast`, so a
+theme's rules for `pre`, `div`, `span` and `button` give way to the
+player's own.
+
+Where a host runs no script, a README or a comment, the animated picture
+below is the form to use.
+
 ### An animated picture
 
 `--svg` writes an SVG file that plays by itself, for a place that runs no
