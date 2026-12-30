@@ -158,3 +158,18 @@
     (def status (cast-pipe path (first ends) 1504467315 size begin))
     (File close (first ends))
     (pair status path)))
+
+; The recording TEXT written again by cast-edit between FROM and TO with
+; IDLE and SPEED: (ANSWER . LINES), LINES the copy's.
+(import cast/edit cast-edit)
+(def spec-edit
+  (fn (_ text from to idle speed)
+    (def path (spec-file text))
+    (def dest (spec-path))
+    (def out (File open dest (list (lit wronly) (lit creat) (lit trunc))))
+    (def answer (cast-edit path out from to idle speed))
+    (File close out)
+    (def wrote (spec-lines dest))
+    (File unlink path)
+    (File unlink dest)
+    (pair answer wrote)))

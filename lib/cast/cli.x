@@ -11,6 +11,7 @@
 ;   x -l cast -- cat FILE
 ;   x -l cast -- pipe [--size COLSxROWS] [--snapshot COMMAND] [--cursor COL,ROW] FILE
 ;   x -l cast -- render [-i SECONDS] [-o OUT] [--page | --svg] FILE
+;   x -l cast -- edit [--from SECONDS] [--to SECONDS] [-s SPEED] [-i SECONDS] [-o OUT] FILE
 ;
 ; rec takes the terminal raw while the program runs, so every key goes
 ; to the program, and gives it back as it was.  play takes it raw only
@@ -28,6 +29,9 @@
 ; plays in a page; --page writes the page as well, the player and its
 ; stylesheet inside it; --svg writes an animated picture instead, which
 ; plays where no script runs (cast/svg).
+;
+; edit writes the recording again with other times (cast/edit): its
+; start and end cut, its waits capped, its pace changed.
 (module cast/cli)
 
 (import x/sys/posix)
@@ -45,6 +49,7 @@
 (import cast/render cast-render)
 (import cast/frames cast-frames-sink)
 (import cast/svg cast-svg-sink)
+(import cast/edit cast-edit)
 
 (def cast-version "0.1.0")
 
@@ -57,6 +62,7 @@
           (Opts text "\tcat FILE\t\t\tWrite what FILE recorded, with no waits")
           (Opts text "\tpipe FILE\t\t\tRecord what is piped in to FILE")
           (Opts text "\trender FILE\t\t\tWrite FILE as frames a page plays")
+          (Opts text "\tedit FILE\t\t\tWrite FILE again with other times")
           (Opts text "")
           (Opts text "Options:")
           (Opts arg "-c" "--command" "COMMAND" "rec: run COMMAND, not the shell")
@@ -65,9 +71,11 @@
           (Opts arg "--size" "COLSxROWS" "rec --script, pipe: the terminal's size")
           (Opts arg "--snapshot" "COMMAND" "pipe: COMMAND prints the starting screen")
           (Opts arg "--cursor" "COL,ROW" "pipe: cursor after --snapshot, from 0")
-          (Opts arg "-s" "--speed" "SPEED" "play: SPEED times the pace (default 1)")
-          (Opts arg "-i" "--idle-time-limit" "SECONDS" "play, render: longest wait, in seconds")
-          (Opts arg "-o" "--output" "OUT" "render: write to OUT, not standard output")
+          (Opts arg "-s" "--speed" "SPEED" "play, edit: SPEED times the pace (default 1)")
+          (Opts arg "-i" "--idle-time-limit" "SECONDS" "play, render, edit: longest wait, in seconds")
+          (Opts arg "-o" "--output" "OUT" "render, edit: write to OUT, not standard output")
+          (Opts arg "--from" "SECONDS" "edit: begin at SECONDS of the recording")
+          (Opts arg "--to" "SECONDS" "edit: end at SECONDS of the recording")
           (Opts flag "--page" "render: write a page that plays the frames")
           (Opts flag "--svg" "render: write an animated SVG picture")
           (Opts flag "-V" "--version" "Print the version and exit")
@@ -202,6 +210,25 @@
               (if (Opts on? opts "--svg") (cast-svg-sink) (cast-frames-sink (first around) (rest around))))))))
     (unless (if (null? to) #t (< out 0)) (File close out))
     (if (str? answer) (%fail answer) answer)))
+
+; The recording at PATH written again to -o's file, or to descriptor 1,
+; with the times FROM, TO, IDLE and SPEED make of its own.  It is not
+; written over itself: the copy would be begun before it was read.
+(def %edit
+  (fn (_ opts path from to idle speed)
+    (def dest (Opts value opts "-o"))
+    (def same (if (null? dest) #f (str=? dest path)))
+    (def out
+      (match (same -1) ((null? dest) 1)
+             (#t (File open dest (list (lit wronly) (lit creat) (lit trunc))))))
+    (def answer
+      (match
+        (same (Str8 append path ": cannot be written over itself"))
+        ((< out 0) (Str8 append dest ": cannot be written"))
+        (#t (guard (_ "the edit failed") (cast-edit path out from to idle speed)))))
+    (unless (if (null? dest) #t (< out 0)) (File close out))
+    (if (str? answer) (%fail answer) answer)))
+
 ; ARGS, the command line after the launcher's options: the exit status.
 (def cast-main
   (fn (_ args)
@@ -214,6 +241,9 @@
     (def size ((fn (_ s) (if (null? s) () (if (if (< 0 (first s)) (< 0 (rest s)) #f) s ())))
                (cast-pair "x" (Opts value opts "--size" "80x24"))))
     (def cursor ((fn (_ c) (if (null? c) () (cast-pair "," c))) (Opts value opts "--cursor")))
+    (def moment (fn (_ name) ((fn (_ t) (if (null? t) () (cast-decimal t 6))) (Opts value opts name))))
+    (def from (moment "--from"))
+    (def to (moment "--to"))
     (match
       ((not (null? (Opts unknown opts)))
         (do (%refuse (Str8 append "no such option: " (Opts unknown opts)))
@@ -221,7 +251,7 @@
             2))
       ((Opts on? opts "-h") (do (%say 1 (Opts usage cast-options)) 0))
       ((Opts on? opts "-V") (do (%say 1 (Str8 append "x-cast " cast-version "\n")) 0))
-      ((null? (List find (fn (_ c) (str=? c command)) (list "rec" "play" "cat" "pipe" "render")))
+      ((null? (List find (fn (_ c) (str=? c command)) (list "rec" "play" "cat" "pipe" "render" "edit")))
         (do (%refuse (if (str=? command "") "no command" (Str8 append "no such command: " command)))
             (%say 2 (Opts usage cast-options))
             2))
@@ -231,6 +261,11 @@
       ((if (null? speed) #t (= speed 0)) (%refuse (Str8 append "no such speed: " (Opts value opts "-s"))))
       ((if (null? (Opts value opts "-i")) #f (null? idle))
         (%refuse (Str8 append "no such time: " (Opts value opts "-i"))))
+      ((if (null? (Opts value opts "--from")) #f (null? from))
+        (%refuse (Str8 append "no such time: " (Opts value opts "--from"))))
+      ((if (null? (Opts value opts "--to")) #f (null? to))
+        (%refuse (Str8 append "no such time: " (Opts value opts "--to"))))
+      ((if (if (null? from) #t (null? to)) #f (< to from)) (%refuse "--to is before --from"))
       ((null? size) (%refuse (Str8 append "no such size: " (Opts value opts "--size"))))
       ((if (null? (Opts value opts "--cursor")) #f (null? cursor))
         (%refuse (Str8 append "no such place: " (Opts value opts "--cursor"))))
@@ -238,6 +273,7 @@
       ((str=? command "play") (%play path speed idle))
       ((str=? command "pipe") (%pipe opts path size cursor))
       ((str=? command "render") (%render opts path idle))
+      ((str=? command "edit") (%edit opts path (if (null? from) 0 from) to idle speed))
       (#t (%play path 0 ())))))
 
 (provide cast/cli cast-main cast-options cast-version)
