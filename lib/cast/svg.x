@@ -31,19 +31,9 @@
 (import vt/width char-width)
 (import cast/num cast-num cast-pad)
 (import cast/frames cast-style)
+(import cast/look cast-fg cast-bg cast-hold cast-paint)
 
 (def %W 6) (def %H 13) (def %ASCENT 10) (def %PAD 6)
-
-; How long the last frame is held before the picture starts again, in
-; milliseconds.
-(def %HOLD 2000)
-
-; The terminal's own colours, and the sixteen named: xterm's.
-(def %FG "#e5e5e5")
-(def %BG "#000000")
-(def %NAMED
-  (list "#000000" "#cd0000" "#00cd00" "#cdcd00" "#0000ee" "#cd00cd" "#00cdcd" "#e5e5e5"
-        "#7f7f7f" "#ff0000" "#00ff00" "#ffff00" "#5c5cff" "#ff00ff" "#00ffff" "#ffffff"))
 
 (def %byte (fn (_ text i) (ptr-ref (str->ptr text) i 1)))
 (def %on? (fn (_ flags bit) (= bit (& flags bit))))
@@ -86,8 +76,6 @@
 
 ; --- styles -----------------------------------------------------------------
 
-(def %paint (fn (_ c) (match ((null? c) ()) ((str? c) c) (#t (List ref c %NAMED)))))
-
 ; How the style with the SGR parameters PARAMS is drawn: (BACK ATTRS
 ; HIDDEN), the fill of the rectangle behind it or nil, its text
 ; element's attributes, and whether its text is not drawn.
@@ -95,14 +83,14 @@
   (fn (_ params)
     (def s (cast-style params))
     (def flags (first s))
-    (def fg (%paint (List ref 1 s)))
-    (def bg (%paint (List ref 2 s)))
-    (def fill (if (%on? flags 32) (if (null? bg) %BG bg) fg))
+    (def fg (cast-paint (List ref 1 s)))
+    (def bg (cast-paint (List ref 2 s)))
+    (def fill (if (%on? flags 32) (if (null? bg) cast-bg bg) fg))
     (def lines
       (Str8 join " "
         (List filter (fn (_ l) (not (str=? l "")))
           (list (if (%on? flags 8) "underline" "") (if (%on? flags 128) "line-through" "")))))
-    (list (if (%on? flags 32) (if (null? fg) %FG fg) bg)
+    (list (if (%on? flags 32) (if (null? fg) cast-fg fg) bg)
       (Str8 append
         (if (null? fill) "" (Str8 append " fill=\"" fill "\""))
         (if (%on? flags 1) " font-weight=\"bold\"" "")
@@ -208,7 +196,7 @@
         (%set-first! moves (pair (pair millis cursor) (first moves)))
         "")
       (fn (_ millis)
-        (def total (+ millis %HOLD))
+        (def total (+ millis cast-hold))
         (def width (+ (* (first size) %W) (* 2 %PAD)))
         (def height (+ (* (List ref 1 size) %H) (* 2 %PAD)))
         (def forms
@@ -224,7 +212,7 @@
           "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 " (cast-num width) " " (cast-num height)
           "\" width=\"" (cast-num (/ (* width 14) 10)) "\" height=\"" (cast-num (/ (* height 14) 10))
           "\" font-family=\"ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace\""
-          " font-size=\"10\" fill=\"" %FG "\" xml:space=\"preserve\">\n<style>"
+          " font-size=\"10\" fill=\"" cast-fg "\" xml:space=\"preserve\">\n<style>"
           ".r,.c{animation-duration:" (cast-num (/ total 1000)) "." (cast-pad (% total 1000) 3)
           "s;animation-timing-function:step-end;animation-iteration-count:infinite}"
           "text{white-space:pre}.r{visibility:hidden}.c{animation-name:c}"
@@ -233,10 +221,10 @@
           (Str8 join "" (List map (fn (_ m) (%cursor (first m) (rest m) total)) (List reverse (first moves))))
           "}\n"
           (Str8 join "\n" (List map (fn (_ d) (first d)) drawn))
-          "</style>\n<rect width=\"100%\" height=\"100%\" rx=\"4\" fill=\"" %BG "\"/>\n"
+          "</style>\n<rect width=\"100%\" height=\"100%\" rx=\"4\" fill=\"" cast-bg "\"/>\n"
           "<g transform=\"translate(" (cast-num %PAD) "," (cast-num %PAD) ")\">\n"
           (Str8 join "" (List map (fn (_ d) (rest d)) drawn))
-          "<rect class=\"c\" width=\"" (cast-num %W) "\" height=\"" (cast-num %H) "\" fill=\"" %FG
+          "<rect class=\"c\" width=\"" (cast-num %W) "\" height=\"" (cast-num %H) "\" fill=\"" cast-fg
           "\" opacity=\"0.6\"/>\n</g>\n</svg>\n")))))
 
 (provide cast/svg cast-svg-sink cast-svg-row cast-svg-percent)
