@@ -109,7 +109,8 @@
 ; LATE): the program's exit status, and the line of the script's until
 ; that ended the recording by waiting past its limit, or nil.  A
 ; recording its script ended has status 0 and no exit event: the
-; program did not end, its terminal was taken away.  Answers nil when
+; program did not end, its terminal was taken away.  Its last event
+; writes nothing, at the time the script ended.  Answers nil when
 ; the file or the terminal cannot be had.
 (def cast-rec
   (fn (_ path program args command stamp in out size script)
@@ -129,7 +130,10 @@
             (def cut (if (null? over) #f (= over 0)))
             (File close (rest run))
             (def status (Sys wait (first run)))
-            (unless cut (%write file (cast-event (%since start) "x" (cast-num status))))
+            ; A script's last wait is part of the recording: an event
+            ; that writes nothing marks the moment the script ended.
+            (%write file
+              (if cut (cast-event (%since start) "o" "") (cast-event (%since start) "x" (cast-num status))))
             (File close file)
             (pair (if cut 0 status) (if (if (null? over) #t cut) () over)))))))
 

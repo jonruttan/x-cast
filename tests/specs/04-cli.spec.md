@@ -14,7 +14,7 @@ before a file is touched.
 (Opts usage cast-options)
 ```
 ---
-    "Usage: x -l cast -- COMMAND [OPTIONS] FILE\n\nRecord a terminal session, replay it, and render it for a web page.\n\nCommands:\n\trec FILE\t\t\tRecord the shell, or a command, to FILE\n\tplay FILE\t\t\tReplay FILE at the pace it was recorded\n\tcat FILE\t\t\tWrite what FILE recorded, with no waits\n\tpipe FILE\t\t\tRecord what is piped in to FILE\n\trender FILE\t\t\tWrite FILE as frames a page plays\n\tedit FILE\t\t\tWrite FILE again with other times\n\nOptions:\n\t-c,--command LINE\t\trec: run LINE with sh -c, not the shell\n\t--script SCRIPT\t\t\trec: type the keys SCRIPT lists\n\t--overwrite\t\t\trec, pipe: write over an existing FILE\n\t--size COLSxROWS\t\trec --script, pipe: the terminal's size\n\t--snapshot LINE\t\t\tpipe: sh -c LINE prints the starting screen\n\t--cursor COL,ROW\t\tpipe: cursor after --snapshot, from 0\n\t-s,--speed SPEED\t\tplay, edit: SPEED times the pace (default 1)\n\t-i,--idle-time-limit SECONDS\tplay, render, edit: longest wait, in seconds\n\t-o,--output OUT\t\t\trender, edit: write to OUT, not standard output\n\t--from SECONDS\t\t\tedit: begin at SECONDS of the recording\n\t--to SECONDS\t\t\tedit: end at SECONDS of the recording\n\t--page\t\t\t\trender: write a page that plays the frames\n\t--svg\t\t\t\trender: write an animated SVG picture\n\t--gif\t\t\t\trender: write an animated GIF\n\t--palette NAME\t\t\trender --page, --svg, --gif: harmonised or xterm\n\t-V,--version\t\t\tPrint the version and exit\n\t-h,--help\t\t\tPrint this help and exit\n"
+    "Usage: x -l cast -- COMMAND [OPTIONS] FILE\n\nRecord a terminal session, replay it, and render it for a web page.\n\nCommands:\n\trec FILE\t\t\tRecord the shell, or a command, to FILE\n\tplay FILE\t\t\tReplay FILE at the pace it was recorded\n\tcat FILE\t\t\tWrite what FILE recorded, with no waits\n\tpipe FILE\t\t\tRecord what is piped in to FILE\n\trender FILE\t\t\tWrite FILE as frames a page plays\n\tedit FILE\t\t\tWrite FILE again with other times\n\nOptions:\n\t-c,--command LINE\t\trec: run LINE with sh -c, not the shell\n\t--script SCRIPT\t\t\trec: type the keys SCRIPT lists\n\t--overwrite\t\t\trec, pipe: write over an existing FILE\n\t--render\t\t\trec: write the frames a page plays as well\n\t--size COLSxROWS\t\trec --script, pipe: the terminal's size\n\t--snapshot LINE\t\t\tpipe: sh -c LINE prints the starting screen\n\t--cursor COL,ROW\t\tpipe: cursor after --snapshot, from 0\n\t-s,--speed SPEED\t\tplay, edit: SPEED times the pace (default 1)\n\t-i,--idle-time-limit SECONDS\tplay, render, edit: longest wait, in seconds\n\t-o,--output OUT\t\t\trender, edit: write to OUT, not standard output\n\t--from SECONDS\t\t\tedit: begin at SECONDS of the recording\n\t--to SECONDS\t\t\tedit: end at SECONDS of the recording\n\t--page\t\t\t\trender: write a page that plays the frames\n\t--svg\t\t\t\trender: write an animated SVG picture\n\t--gif\t\t\t\trender: write an animated GIF\n\t--palette NAME\t\t\trender --page, --svg, --gif: harmonised or xterm\n\t-V,--version\t\t\tPrint the version and exit\n\t-h,--help\t\t\tPrint this help and exit\n"
 
 ## numbers
 
@@ -298,3 +298,67 @@ that plays it has them.
 ```
 ---
     (2 2)
+
+### rec leaves -c's line out of the header
+
+The line is run, and the file's first line, the header, does not hold
+the word command.
+
+```x
+(import cast/cli cast-main)
+(def path (spec-path))
+(def status (cast-main (list "rec" "-c" "true" path)))
+(def header (first (spec-lines path)))
+(File unlink path)
+(list status (null? (Str8 index-of "command" header)))
+```
+---
+    (0 #t)
+
+### the frames of a recording go beside it
+
+`.frames.json` takes the place of a last `.cast`, and follows a name
+that has none.
+
+```x
+(import cast/cli cast-frames-path)
+(List map (fn (_ p) (cast-frames-path p)) (list "casts/demo.cast" "demo" "a.cast.txt" "b.CAST"))
+```
+---
+    ("casts/demo.frames.json" "demo.frames.json" "a.cast.txt.frames.json" "b.CAST.frames.json")
+
+### rec --render writes the frames as well, with the program's status
+
+The program writes nothing and exits with 3.  The recording and its
+frame file are both there, the frame file is one of 80 columns by 24
+rows, and the status is the program's.
+
+```x
+(import cast/cli cast-main cast-frames-path)
+(def path (Str8 append (spec-path) ".cast"))
+(def to (cast-frames-path path))
+(def status (cast-main (list "rec" "--render" "-c" "exit 3" path)))
+(def there (list (File exists? path) (File exists? to)))
+(def text (File read-all to))
+(File unlink path)
+(File unlink to)
+(list status there (Str8 index-of "{\"version\": 1, \"cols\": 80, \"rows\": 24, " text))
+```
+---
+    (3 (#t #t) 0)
+
+### rec --render writes no frames when nothing was recorded
+
+The file is there already and is not written over: status 1, and no
+frame file.
+
+```x
+(import cast/cli cast-main cast-frames-path)
+(def path (spec-file "kept"))
+(def status (cast-main (list "rec" "--render" "-c" "true" path)))
+(def there (File exists? (cast-frames-path path)))
+(File unlink path)
+(list status there)
+```
+---
+    (1 #f)
