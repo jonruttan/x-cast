@@ -240,20 +240,23 @@ a page sets them. The font is the element's `font`.
 
 ### On a site or a blog
 
-A site made of files, GitHub Pages say, serves a recording as three
-files: the two of the player, once for the site, and a frame file for
-each recording.
+A site made of files, GitHub Pages say, keeps a frame file for each
+recording and no player: the two files of the player are served at
+`https://jonruttan.github.io/x-cast/`, as they are on this repository's
+main branch.
 
-    assets/cast-player.css
-    assets/cast-player.js
     casts/demo.frames.json
 
-A post written in Markdown takes the same three lines as they are, for
-Markdown passes HTML through:
+A post written in Markdown takes three lines as they are, for Markdown
+passes HTML through:
 
-    <link rel="stylesheet" href="/assets/cast-player.css">
+    <link rel="stylesheet" href="https://jonruttan.github.io/x-cast/cast-player.css">
     <div class="x-cast" data-src="/casts/demo.frames.json" data-poster="3"></div>
-    <script src="/assets/cast-player.js"></script>
+    <script src="https://jonruttan.github.io/x-cast/cast-player.js"></script>
+
+A site that has to stand by itself copies `web/cast-player.css` and
+`web/cast-player.js` beside its pages and links to its copies. They are
+then that site's to keep in step.
 
 A post with several recordings loads the stylesheet and the script once,
 the script after the last `div`. `data-src` is read as a link in the page
