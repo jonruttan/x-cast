@@ -47,6 +47,16 @@ recording is running. Neither line is recorded.
 
 With no terminal, the program runs with no input on 80 columns by 24 rows.
 
+`--render` writes the frames a page plays as the recording ends, beside
+the recording: `demo.frames.json` for `demo.cast`. It is `render -o` run on
+the file, and `-i` cuts its gaps the same way. No frames are written when
+nothing was recorded.
+
+    x -l cast -- rec --render demo.cast
+
+A recording holds everything the program wrote, a notice it prints only
+on its first run among it. Run the program once before it is recorded.
+
 ### From a script
 
 `--script` gives the keys to a file, so that a recording can be made
@@ -82,9 +92,11 @@ does a script that cannot be read or has a line that is no step, before
 anything is recorded.
 
 When the script ends, the recording does: the program's terminal is
-taken away, `rec` exits with status 0, and the file has no exit event. A
-program that ends first, a shell the script types `exit` to, ends the
-recording as it does without a script.
+taken away, `rec` exits with status 0, and the file has no exit event. Its
+last event writes nothing and marks the time the script ended, so a `wait`
+that ends a script holds the last screen for that long. A program that
+ends first, a shell the script types `exit` to, ends the recording as it
+does without a script.
 
 `--size` is the size of the terminal recorded on; without it, the size
 of the terminal `rec` is started on.
@@ -98,9 +110,10 @@ The file is asciicast version 2: a header line, then a line an event.
     [4.050000, "r", "100x30"]
     [6.541828, "x", "0"]
 
-The header carries the size, the unix time the recording began, the
-command when `-c` gave one, and `SHELL` and `TERM`. An event is a time in
-seconds from the start, a code and a text:
+The header carries the size, the unix time the recording began, and
+`SHELL` and `TERM`. `-c`'s line is not in it: a recording is published,
+and the line names the paths of the machine it was made on. An event is
+a time in seconds from the start, a code and a text:
 
     o    what the program wrote, one event a read
     r    the terminal's new size, as COLSxROWS

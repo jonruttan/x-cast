@@ -161,6 +161,22 @@ exit event, and the status is 0: the program did not end.
 ---
     ((0) ((97) ()))
 
+### a wait at the end of the script is part of the recording
+
+The script's last step is a wait of three tenths of a second.  The
+recording's last event writes nothing, and is at the moment the script
+ended, three tenths of a second or more after the start.
+
+```x
+(def r (spec-rec-script "/bin/cat" () "type a\nwait 0.3\n"))
+(def lines (spec-lines (rest r)))
+(def last (cast-read-event (List ref (- (List length lines) 1) lines)))
+(File unlink (rest r))
+(list (List ref 1 last) (List ref 2 last) (not (< (first last) 300000)))
+```
+---
+    ("o" "" #t)
+
 ### an until that is never answered ends the recording with its line
 
 ```x

@@ -75,6 +75,7 @@
           (Opts arg "-c" "--command" "LINE" "rec: run LINE with sh -c, not the shell")
           (Opts arg "--script" "SCRIPT" "rec: type the keys SCRIPT lists")
           (Opts flag "--overwrite" "rec, pipe: write over an existing FILE")
+          (Opts flag "--render" "rec: write the frames a page plays as well")
           (Opts arg "--size" "COLSxROWS" "rec --script, pipe: the terminal's size")
           (Opts arg "--snapshot" "LINE" "pipe: sh -c LINE prints the starting screen")
           (Opts arg "--cursor" "COL,ROW" "pipe: cursor after --snapshot, from 0")
@@ -115,11 +116,37 @@
         (pair (Str8 append path ": line " (cast-num (first read)) ": not a step") ()))
       (#t (pair () (cast-script-begin (rest read)))))))
 
+; Where the frames of the recording at PATH go when it is rendered as it
+; is recorded: beside it, ".frames.json" in the place of a last ".cast",
+; or after the name when it has none.
+(def cast-frames-path
+  (fn (_ path)
+    (def n (str-byte-len path))
+    (def stem
+      (if (if (< n 5) #f (str=? (str-byte-sub path (- n 5) 5) ".cast")) (str-byte-sub path 0 (- n 5)) path))
+    (Str8 append stem ".frames.json")))
+
+; The recording at PATH rendered to the frame file beside it, after a
+; recording that ended with STATUS: the status, or 1 when the frames
+; cannot be written.
+(def %render-beside
+  (fn (_ path idle status)
+    (def to (cast-frames-path path))
+    (def out (File open to (list (lit wronly) (lit creat) (lit trunc))))
+    (def answer
+      (if (< out 0) (Str8 append to ": cannot be written")
+        (guard (_ "the render failed") (cast-render path out idle (cast-frames-sink "" "")))))
+    (unless (< out 0) (File close out))
+    (if (str? answer) (%fail answer) status)))
+
 ; The program recorded to PATH.  With a script the keys are the
 ; script's and the terminal's are left alone; SIZE is the size asked
-; for, or nil for the terminal's.
+; for, or nil for the terminal's.  -c's line is run and not written to
+; the header: a recording is published, and the line names the paths
+; of the machine it was made on.  With --render a recording that was
+; made is rendered beside itself, its gaps cut to IDLE.
 (def %rec
-  (fn (_ opts path size)
+  (fn (_ opts path size idle)
     (def command (Opts value opts "-c"))
     (def shell ((fn (_ s) (if (null? s) "/bin/sh" s)) (Sys getenv "SHELL")))
     (def script ((fn (_ s) (if (null? s) (pair () ()) (%script s))) (Opts value opts "--script")))
@@ -139,7 +166,7 @@
               (guard (_ ())
                 (cast-rec path (if (null? command) shell "/bin/sh")
                   (if (null? command) () (list "-c" command))
-                  command (Sys now) (if (if tty (not scripted) #f) 0 -1) 1
+                  () (Sys now) (if (if tty (not scripted) #f) 0 -1) 1
                   (match
                     ((if scripted (not (null? size)) #f) size)
                     (tty (Term window 0))
@@ -152,6 +179,7 @@
               ((not (null? (rest answer)))
                 (%fail (Str8 append (Opts value opts "--script") ": line " (cast-num (rest answer))
                          ": what it waits for was not written")))
+              ((Opts on? opts "--render") (%render-beside path idle (first answer)))
               (#t (first answer))))))))
 
 (def %play
@@ -317,11 +345,11 @@
       ((null? size) (%refuse (Str8 append "no such size: " (Opts value opts "--size"))))
       ((if (null? (Opts value opts "--cursor")) #f (null? cursor))
         (%refuse (Str8 append "no such place: " (Opts value opts "--cursor"))))
-      ((str=? command "rec") (%rec opts path (if (null? (Opts value opts "--size")) () size)))
+      ((str=? command "rec") (%rec opts path (if (null? (Opts value opts "--size")) () size) idle))
       ((str=? command "play") (%play path speed idle))
       ((str=? command "pipe") (%pipe opts path size cursor))
       ((str=? command "render") (%render opts path idle palette))
       ((str=? command "edit") (%edit opts path (if (null? from) 0 from) to idle speed))
       (#t (%play path 0 ())))))
 
-(provide cast/cli cast-main cast-options cast-version)
+(provide cast/cli cast-main cast-options cast-version cast-frames-path)
