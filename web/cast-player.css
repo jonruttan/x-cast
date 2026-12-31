@@ -7,7 +7,7 @@
  * @license MIT No Attribution (MIT-0)
  *
  * The colours are a page's to set: the terminal's own two, and the
- * sixteen named ones, which are xterm's here.
+ * sixteen named ones, which are the harmonised palette's here (cast/look).
  *
  * Every rule for a part of the player is under .x-cast, so that a page's
  * own rules for pre, div, span and button, a theme's say, give way.
@@ -16,18 +16,18 @@
   --x-cast-fg: #e5e5e5;
   --x-cast-bg: #000000;
   --x-cast-c0: #000000;
-  --x-cast-c1: #cd0000;
+  --x-cast-c1: #d83838;
   --x-cast-c2: #00cd00;
   --x-cast-c3: #cdcd00;
-  --x-cast-c4: #0000ee;
-  --x-cast-c5: #cd00cd;
+  --x-cast-c4: #6868f5;
+  --x-cast-c5: #cf08cf;
   --x-cast-c6: #00cdcd;
   --x-cast-c7: #e5e5e5;
   --x-cast-c8: #7f7f7f;
   --x-cast-c9: #ff0000;
   --x-cast-c10: #00ff00;
   --x-cast-c11: #ffff00;
-  --x-cast-c12: #5c5cff;
+  --x-cast-c12: #6161ff;
   --x-cast-c13: #ff00ff;
   --x-cast-c14: #00ffff;
   --x-cast-c15: #ffffff;

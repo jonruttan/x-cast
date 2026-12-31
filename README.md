@@ -13,7 +13,7 @@ an animated picture or to a GIF.
     x -l cast -- play [-s SPEED] [-i SECONDS] FILE
     x -l cast -- cat FILE
     x -l cast -- pipe [--size COLSxROWS] [--snapshot LINE] [--cursor COL,ROW] FILE
-    x -l cast -- render [-i SECONDS] [-o OUT] [--page | --svg | --gif] FILE
+    x -l cast -- render [-i SECONDS] [-o OUT] [--page | --svg | --gif] [--palette NAME] FILE
     x -l cast -- edit [--from SECONDS] [--to SECONDS] [-s SPEED] [-i SECONDS] [-o OUT] FILE
 
     x -l cast -- rec demo.cast
@@ -235,8 +235,8 @@ is not autoplayed to.
 
 The colours are CSS custom properties on `.x-cast`: `--x-cast-fg` and
 `--x-cast-bg` for the terminal's own, and `--x-cast-c0` to `--x-cast-c15`
-for the sixteen named colours, which are xterm's unless a page sets them.
-The font is the element's `font`.
+for the sixteen named colours, which are the `harmonised` palette's unless
+a page sets them. The font is the element's `font`.
 
 ### On a site or a blog
 
@@ -292,7 +292,7 @@ frame for two seconds, and starts again. A reader who asks for reduced
 motion sees the last frame, still.
 
 The picture keeps the size the recording began at: rows a later size
-adds are not drawn. It does not blink. Its colours are xterm's, written
+adds are not drawn. It does not blink. Its colours are a palette's, written
 into it. It is built whole before it is written, so it takes more memory
 than a frame file does, and a long recording makes a large picture: it
 suits a short one.
@@ -315,7 +315,7 @@ picture is the screen with a cell's width around it. Each frame holds
 only the cells that changed, on top of the frame before. It loops for
 ever, holding its last frame for two seconds.
 
-The colours are xterm's. A GIF has 256: each pair of a text colour and
+The colours are a palette's. A GIF has 256: each pair of a text colour and
 a background takes up to four, and a colour met after the 256th is drawn
 as the nearest of them. A GIF's delays are hundredths of a second, and
 browsers show one under two hundredths as ten, so changes closer than
@@ -326,6 +326,29 @@ character Roboto Mono has not is its missing-glyph box. It does not
 blink, and it keeps the size the recording began at. Writing it is slow
 where much of the screen changes at once: x-lang's GIF encoder is plain
 x-lang.
+
+### The colours
+
+A recording names most of its colours by number, the terminal's own two
+and sixteen more, and a picture has to give each a value. `--palette`
+names the values `--page`, `--svg` and `--gif` draw with:
+
+    x -l cast -- render --svg --palette xterm -o demo.svg demo.cast
+
+    harmonised   xterm's colours, made to be read on black; the one
+                 used when none is named
+    xterm        xterm's colours as xterm draws them
+
+In `harmonised` a colour whose contrast with the black background is
+under 4.5 to 1, what WCAG 2 asks of text, is mixed toward white by the
+fewest thirty-seconds that bring it there. Four change: red `#cd0000`
+to `#d83838`, blue `#0000ee` to `#6868f5`, magenta `#cd00cd` to
+`#cf08cf` and bright blue `#5c5cff` to `#6161ff`. The same four are a
+little lighter as backgrounds.
+
+A frame file holds the numbers and no values, so `--palette` without one
+of the three is refused: the page that plays a frame file sets the
+colours, with the custom properties above.
 
 ### The frame file
 

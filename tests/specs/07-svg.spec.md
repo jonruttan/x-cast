@@ -29,7 +29,7 @@ and one reversed, which is the terminal's colours changed over.
   (list (pair "0" "$ ") (pair "0;1;31" "ls") (pair "0;44" "  ") (pair "0;7" "x")))
 ```
 ---
-    "<text x=\"0\" y=\"36\" textLength=\"12\">$ </text><text x=\"12\" y=\"36\" textLength=\"12\" fill=\"#cd0000\" font-weight=\"bold\">ls</text><rect x=\"24\" y=\"26\" width=\"12\" height=\"13\" fill=\"#0000ee\"/><rect x=\"36\" y=\"26\" width=\"6\" height=\"13\" fill=\"#e5e5e5\"/><text x=\"36\" y=\"36\" textLength=\"6\" fill=\"#000000\">x</text>"
+    "<text x=\"0\" y=\"36\" textLength=\"12\">$ </text><text x=\"12\" y=\"36\" textLength=\"12\" fill=\"#d83838\" font-weight=\"bold\">ls</text><rect x=\"24\" y=\"26\" width=\"12\" height=\"13\" fill=\"#6868f5\"/><rect x=\"36\" y=\"26\" width=\"6\" height=\"13\" fill=\"#e5e5e5\"/><text x=\"36\" y=\"36\" textLength=\"6\" fill=\"#000000\">x</text>"
 
 ### text is escaped, and a wide character is two cells
 
@@ -81,3 +81,48 @@ The recording grows from 2 rows to 4 and writes on the fourth.
 ```
 ---
     (#t #t #t)
+
+## palettes
+
+### a named colour is the palette's, and the first palette is the one in use
+
+Red is the named colour 1.  The palette in use at first is `harmonised`,
+whose red is `#d83838`; `xterm` draws it `#cd0000`.  No palette is named
+`vt100`, and asking for it changes nothing.
+
+```x
+(import cast/look cast-paint cast-palette! cast-palettes)
+(def first-red (cast-paint 1))
+(def took (cast-palette! "xterm"))
+(def xterm-red (cast-paint 1))
+(def refused (cast-palette! "vt100"))
+(def still (cast-paint 1))
+(cast-palette! "harmonised")
+(list (cast-palettes) first-red took xterm-red refused still (cast-paint 1))
+```
+---
+    (("harmonised" "xterm") "#d83838" #t "#cd0000" #f "#cd0000" "#d83838")
+
+### the player's stylesheet has the first palette's colours
+
+`web/cast-player.css` sets `--x-cast-fg`, `--x-cast-bg` and the sixteen
+`--x-cast-cN`: each is the `harmonised` palette's, so a page and a
+picture of one recording agree.  Eighteen are looked for, and none is
+missing.
+
+```x
+(import x/sys/file)
+(import x/sys/bundle)
+(import cast/look cast-palette)
+(import cast/num cast-num)
+(def css (File read-all (Str8 append (Bundle root "cast") "/web/cast-player.css")))
+(def p (cast-palette "harmonised"))
+(def rules
+  (pair (Str8 append "--x-cast-fg: " (List ref 1 p) ";")
+    (pair (Str8 append "--x-cast-bg: " (List ref 2 p) ";")
+      (List map (fn (_ n) (Str8 append "--x-cast-c" (cast-num n) ": " (List ref n (List ref 3 p)) ";"))
+        (List range 0 16)))))
+(list (List length rules) (List length (List filter (fn (_ r) (null? (Str8 index-of r css))) rules)))
+```
+---
+    (18 0)
