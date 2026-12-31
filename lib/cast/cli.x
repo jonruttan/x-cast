@@ -56,6 +56,7 @@
 (import cast/frames cast-frames-sink)
 (import cast/svg cast-svg-sink)
 (import cast/edit cast-edit)
+(import cast/look cast-palette cast-palette! cast-palettes)
 
 (def cast-version "0.1.0")
 
@@ -85,6 +86,7 @@
           (Opts flag "--page" "render: write a page that plays the frames")
           (Opts flag "--svg" "render: write an animated SVG picture")
           (Opts flag "--gif" "render: write an animated GIF")
+          (Opts arg "--palette" "NAME" "render --page, --svg, --gif: harmonised or xterm")
           (Opts flag "-V" "--version" "Print the version and exit")
           (Opts flag "-h" "--help" "Print this help and exit"))
     (pair (lit help) #f)))
@@ -182,14 +184,29 @@
 ; A file the bundle ships under web/, as text.
 (def %web (fn (_ name) (File read-all (Str8 append (Bundle root "cast") "/web/" name))))
 
+; The palette named NAME as a rule that sets the player's colours, or ""
+; for the first palette, which the stylesheet has already.
+(def %palette-rule
+  (fn (_ name)
+    (def p (cast-palette name))
+    (def named (List ref 3 p))
+    (if (str=? name (first (cast-palettes))) ""
+      (Str8 append ".x-cast {\n  --x-cast-fg: " (List ref 1 p) ";\n  --x-cast-bg: " (List ref 2 p) ";\n"
+        (Str8 join ""
+          (List map (fn (_ n) (Str8 append "  --x-cast-c" (cast-num n) ": " (List ref n named) ";\n"))
+            (List range 0 16)))
+        "}\n"))))
+
 ; What a page that holds a frame file has before it and after it: the
-; stylesheet, and the player.  TITLE is the page's.
+; stylesheet, and the player.  TITLE is the page's, and PALETTE the
+; name of its colours.
 (def %page-before
-  (fn (_ title)
+  (fn (_ title palette)
     (Str8 append "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n"
       "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>"
       (Str8 replace "<" "&lt;" (Str8 replace "&" "&amp;" title))
-      "</title>\n<style>\n" (%web "cast-player.css") "</style>\n</head>\n<body class=\"x-cast-page\">\n"
+      "</title>\n<style>\n" (%web "cast-player.css") (%palette-rule palette)
+      "</style>\n</head>\n<body class=\"x-cast-page\">\n"
       "<div class=\"x-cast\"><script type=\"application/json\">\n")))
 (def %page-after
   (fn (_)
@@ -210,12 +227,15 @@
 
 ; The recording at PATH rendered to -o's file, or to descriptor 1: a
 ; frame file, with --page a page that holds one and plays it, with
-; --svg an animated picture, or with --gif an animated GIF.
+; --svg an animated picture, or with --gif an animated GIF.  PALETTE
+; names the colours of those three.
 (def %render
-  (fn (_ opts path idle)
+  (fn (_ opts path idle palette)
     (def to (Opts value opts "-o"))
     (def page (Opts on? opts "--page"))
-    (def around (guard (_ ()) (if page (pair (%page-before (%name path)) (%page-after)) (pair "" ""))))
+    (cast-palette! palette)
+    (def around
+      (guard (_ ()) (if page (pair (%page-before (%name path) palette) (%page-after)) (pair "" ""))))
     (def out
       (match ((null? around) -1) ((null? to) 1)
              (#t (File open to (list (lit wronly) (lit creat) (lit trunc))))))
@@ -264,6 +284,7 @@
                (cast-pair "x" (Opts value opts "--size" "80x24"))))
     (def cursor ((fn (_ c) (if (null? c) () (cast-pair "," c))) (Opts value opts "--cursor")))
     (def moment (fn (_ name) ((fn (_ t) (if (null? t) () (cast-decimal t 6))) (Opts value opts name))))
+    (def palette (Opts value opts "--palette" (first (cast-palettes))))
     (def from (moment "--from"))
     (def to (moment "--to"))
     (match
@@ -279,6 +300,10 @@
             2))
       ((< 1 (List length (List filter (fn (_ f) (Opts on? opts f)) (list "--page" "--svg" "--gif"))))
         (%refuse "one of --page, --svg and --gif"))
+      ((null? (cast-palette palette)) (%refuse (Str8 append "no such palette: " palette)))
+      ((if (null? (Opts value opts "--palette")) #f
+         (null? (List find (fn (_ f) (Opts on? opts f)) (list "--page" "--svg" "--gif"))))
+        (%refuse "--palette: with --page, --svg or --gif"))
       ((null? path) (%refuse (Str8 append command ": no file")))
       ((not (null? (rest (rest words)))) (%refuse (Str8 append command ": one file")))
       ((if (null? speed) #t (= speed 0)) (%refuse (Str8 append "no such speed: " (Opts value opts "-s"))))
@@ -295,7 +320,7 @@
       ((str=? command "rec") (%rec opts path (if (null? (Opts value opts "--size")) () size)))
       ((str=? command "play") (%play path speed idle))
       ((str=? command "pipe") (%pipe opts path size cursor))
-      ((str=? command "render") (%render opts path idle))
+      ((str=? command "render") (%render opts path idle palette))
       ((str=? command "edit") (%edit opts path (if (null? from) 0 from) to idle speed))
       (#t (%play path 0 ())))))
 

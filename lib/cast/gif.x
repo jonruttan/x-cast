@@ -128,8 +128,8 @@
     (def s (cast-style params))
     (def flags (first s))
     (def of (fn (_ c own) (cast-rgb ((fn (_ p) (if (null? p) own p)) (cast-paint c)))))
-    (def fg (of (List ref 1 s) cast-fg))
-    (def bg (of (List ref 2 s) cast-bg))
+    (def fg (of (List ref 1 s) (cast-fg)))
+    (def bg (of (List ref 2 s) (cast-bg)))
     (def back (if (%on? flags 32) fg bg))
     (def ink (if (%on? flags 32) bg fg))
     (%look table (if (%on? flags 2) (cast-gif-blend back ink 6 10) ink) back
@@ -139,7 +139,7 @@
 ; foreground, as the animated SVG draws it.
 (def %cursor-look
   (fn (_ table)
-    (%look table (cast-rgb cast-bg) (cast-gif-blend (cast-rgb cast-bg) (cast-rgb cast-fg) 6 10) #f #f #f)))
+    (%look table (cast-rgb (cast-bg)) (cast-gif-blend (cast-rgb (cast-bg)) (cast-rgb (cast-fg)) 6 10) #f #f #f)))
 
 ; The look of PARAMS, from LOOKS, a cell of those met, or made.
 (def %look!

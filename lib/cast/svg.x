@@ -85,12 +85,12 @@
     (def flags (first s))
     (def fg (cast-paint (List ref 1 s)))
     (def bg (cast-paint (List ref 2 s)))
-    (def fill (if (%on? flags 32) (if (null? bg) cast-bg bg) fg))
+    (def fill (if (%on? flags 32) (if (null? bg) (cast-bg) bg) fg))
     (def lines
       (Str8 join " "
         (List filter (fn (_ l) (not (str=? l "")))
           (list (if (%on? flags 8) "underline" "") (if (%on? flags 128) "line-through" "")))))
-    (list (if (%on? flags 32) (if (null? fg) cast-fg fg) bg)
+    (list (if (%on? flags 32) (if (null? fg) (cast-fg) fg) bg)
       (Str8 append
         (if (null? fill) "" (Str8 append " fill=\"" fill "\""))
         (if (%on? flags 1) " font-weight=\"bold\"" "")
@@ -212,7 +212,7 @@
           "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 " (cast-num width) " " (cast-num height)
           "\" width=\"" (cast-num (/ (* width 14) 10)) "\" height=\"" (cast-num (/ (* height 14) 10))
           "\" font-family=\"ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace\""
-          " font-size=\"10\" fill=\"" cast-fg "\" xml:space=\"preserve\">\n<style>"
+          " font-size=\"10\" fill=\"" (cast-fg) "\" xml:space=\"preserve\">\n<style>"
           ".r,.c{animation-duration:" (cast-num (/ total 1000)) "." (cast-pad (% total 1000) 3)
           "s;animation-timing-function:step-end;animation-iteration-count:infinite}"
           "text{white-space:pre}.r{visibility:hidden}.c{animation-name:c}"
@@ -221,10 +221,10 @@
           (Str8 join "" (List map (fn (_ m) (%cursor (first m) (rest m) total)) (List reverse (first moves))))
           "}\n"
           (Str8 join "\n" (List map (fn (_ d) (first d)) drawn))
-          "</style>\n<rect width=\"100%\" height=\"100%\" rx=\"4\" fill=\"" cast-bg "\"/>\n"
+          "</style>\n<rect width=\"100%\" height=\"100%\" rx=\"4\" fill=\"" (cast-bg) "\"/>\n"
           "<g transform=\"translate(" (cast-num %PAD) "," (cast-num %PAD) ")\">\n"
           (Str8 join "" (List map (fn (_ d) (rest d)) drawn))
-          "<rect class=\"c\" width=\"" (cast-num %W) "\" height=\"" (cast-num %H) "\" fill=\"" cast-fg
+          "<rect class=\"c\" width=\"" (cast-num %W) "\" height=\"" (cast-num %H) "\" fill=\"" (cast-fg)
           "\" opacity=\"0.6\"/>\n</g>\n</svg>\n")))))
 
 (provide cast/svg cast-svg-sink cast-svg-row cast-svg-percent)

@@ -14,7 +14,7 @@ before a file is touched.
 (Opts usage cast-options)
 ```
 ---
-    "Usage: x -l cast -- COMMAND [OPTIONS] FILE\n\nRecord a terminal session, replay it, and render it for a web page.\n\nCommands:\n\trec FILE\t\t\tRecord the shell, or a command, to FILE\n\tplay FILE\t\t\tReplay FILE at the pace it was recorded\n\tcat FILE\t\t\tWrite what FILE recorded, with no waits\n\tpipe FILE\t\t\tRecord what is piped in to FILE\n\trender FILE\t\t\tWrite FILE as frames a page plays\n\tedit FILE\t\t\tWrite FILE again with other times\n\nOptions:\n\t-c,--command LINE\t\trec: run LINE with sh -c, not the shell\n\t--script SCRIPT\t\t\trec: type the keys SCRIPT lists\n\t--overwrite\t\t\trec, pipe: write over an existing FILE\n\t--size COLSxROWS\t\trec --script, pipe: the terminal's size\n\t--snapshot LINE\t\t\tpipe: sh -c LINE prints the starting screen\n\t--cursor COL,ROW\t\tpipe: cursor after --snapshot, from 0\n\t-s,--speed SPEED\t\tplay, edit: SPEED times the pace (default 1)\n\t-i,--idle-time-limit SECONDS\tplay, render, edit: longest wait, in seconds\n\t-o,--output OUT\t\t\trender, edit: write to OUT, not standard output\n\t--from SECONDS\t\t\tedit: begin at SECONDS of the recording\n\t--to SECONDS\t\t\tedit: end at SECONDS of the recording\n\t--page\t\t\t\trender: write a page that plays the frames\n\t--svg\t\t\t\trender: write an animated SVG picture\n\t--gif\t\t\t\trender: write an animated GIF\n\t-V,--version\t\t\tPrint the version and exit\n\t-h,--help\t\t\tPrint this help and exit\n"
+    "Usage: x -l cast -- COMMAND [OPTIONS] FILE\n\nRecord a terminal session, replay it, and render it for a web page.\n\nCommands:\n\trec FILE\t\t\tRecord the shell, or a command, to FILE\n\tplay FILE\t\t\tReplay FILE at the pace it was recorded\n\tcat FILE\t\t\tWrite what FILE recorded, with no waits\n\tpipe FILE\t\t\tRecord what is piped in to FILE\n\trender FILE\t\t\tWrite FILE as frames a page plays\n\tedit FILE\t\t\tWrite FILE again with other times\n\nOptions:\n\t-c,--command LINE\t\trec: run LINE with sh -c, not the shell\n\t--script SCRIPT\t\t\trec: type the keys SCRIPT lists\n\t--overwrite\t\t\trec, pipe: write over an existing FILE\n\t--size COLSxROWS\t\trec --script, pipe: the terminal's size\n\t--snapshot LINE\t\t\tpipe: sh -c LINE prints the starting screen\n\t--cursor COL,ROW\t\tpipe: cursor after --snapshot, from 0\n\t-s,--speed SPEED\t\tplay, edit: SPEED times the pace (default 1)\n\t-i,--idle-time-limit SECONDS\tplay, render, edit: longest wait, in seconds\n\t-o,--output OUT\t\t\trender, edit: write to OUT, not standard output\n\t--from SECONDS\t\t\tedit: begin at SECONDS of the recording\n\t--to SECONDS\t\t\tedit: end at SECONDS of the recording\n\t--page\t\t\t\trender: write a page that plays the frames\n\t--svg\t\t\t\trender: write an animated SVG picture\n\t--gif\t\t\t\trender: write an animated GIF\n\t--palette NAME\t\t\trender --page, --svg, --gif: harmonised or xterm\n\t-V,--version\t\t\tPrint the version and exit\n\t-h,--help\t\t\tPrint this help and exit\n"
 
 ## numbers
 
@@ -236,3 +236,65 @@ and half a row above and below are 90 down.
 ```
 ---
     (2 2 2)
+
+## palettes
+
+### --palette names the colours a picture is drawn with
+
+The recording writes `hi` in blue, the named colour 4: `#6868f5` in the
+`harmonised` palette, which is the one used when none is named, and
+`#0000ee` in `xterm`.
+
+```x
+(import cast/cli cast-main)
+(def path (spec-file "{\"version\": 2, \"width\": 20, \"height\": 4}\n[0.5, \"o\", \"\\u001b[34mhi\"]\n"))
+(def to (spec-path))
+(def fill
+  (fn (_ args)
+    (def status (cast-main (List append (list "render" "--svg" "-o" to) (List append args (list path)))))
+    (def text (File read-all to))
+    (list status (not (null? (Str8 index-of "fill=\"#6868f5\"" text))) (not (null? (Str8 index-of "fill=\"#0000ee\"" text))))))
+(def plain (fill ()))
+(def xterm (fill (list "--palette" "xterm")))
+(def named (fill (list "--palette" "harmonised")))
+(File unlink path)
+(File unlink to)
+(list plain xterm named)
+```
+---
+    ((0 #t #f) (0 #f #t) (0 #t #f))
+
+### --page with another palette carries a rule that sets the player's colours
+
+The stylesheet in the page has the `harmonised` blue; with `--palette
+xterm` a rule after it sets `--x-cast-c4` to xterm's.
+
+```x
+(import cast/cli cast-main)
+(def path (spec-file "{\"version\": 2, \"width\": 20, \"height\": 4}\n[0.5, \"o\", \"hi\"]\n"))
+(def to (spec-path))
+(def has
+  (fn (_ args)
+    (cast-main (List append (list "render" "--page" "-o" to) (List append args (list path))))
+    (not (null? (Str8 index-of "--x-cast-c4: #0000ee;" (File read-all to))))))
+(def plain (has ()))
+(def xterm (has (list "--palette" "xterm")))
+(File unlink path)
+(File unlink to)
+(list plain xterm)
+```
+---
+    (#f #t)
+
+### a palette that is not one, and --palette for a frame file, are refused, status 2
+
+A frame file holds no colour of the sixteen, only its number: the page
+that plays it has them.
+
+```x
+(import cast/cli cast-main)
+(list (cast-main (list "render" "--svg" "--palette" "vt100" "a.cast"))
+      (cast-main (list "render" "--palette" "xterm" "a.cast")))
+```
+---
+    (2 2)
