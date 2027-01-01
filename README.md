@@ -26,10 +26,18 @@ an animated picture or to a GIF.
 
 ## Install
 
-It needs x-lang, x-lib-vt and x-lib-gfx at the releases `bundle.xon`
-declares.
+It needs x-lang v0.74.0 or later, and two libraries, each installed the
+same way:
 
-    make install    copies the bundle to <share>/bundles/cast
+    x --install-bundle https://github.com/jonruttan/x-lib-vt/releases/download/v0.2.0/bundle.pin.xon
+    x --install-bundle https://github.com/jonruttan/x-lib-gfx/releases/download/v0.3.0/bundle.pin.xon
+    x --install-bundle https://github.com/jonruttan/x-cast/releases/latest/download/bundle.pin.xon
+
+The libraries are wanted at exactly the versions `bundle.xon` declares,
+and one version of a library is installed at a time.
+
+From a checkout, `make install` copies the bundle to
+`<share>/bundles/cast`.
 
 ## Recording
 
