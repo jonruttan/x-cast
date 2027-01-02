@@ -5,7 +5,7 @@
 ; Helium: each module imports what it uses.
 (dialect he)
 
-(requires-release "v0.74.0")
+(requires-release "v0.75.0")
 
 ; A recording is rendered on the screen emulator library's screen.
 (requires-bundle "vt" "v0.2.0" "jonruttan/x-lib-vt")

@@ -29,7 +29,7 @@ an animated picture or to a GIF.
     x bundle install cast
 
 This installs the latest release and the two libraries it requires,
-x-lib-vt and x-lib-gfx. It needs x-lang v0.74.0 or later. Where x has no
+x-lib-vt and x-lib-gfx. It needs x-lang v0.75.0 or later. Where x has no
 `bundle` command, install the bundle tool first:
 
     x --install-bundle https://github.com/jonruttan/x-bundle/releases/latest/download/bundle.pin.xon
